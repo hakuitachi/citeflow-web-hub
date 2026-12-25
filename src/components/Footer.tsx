@@ -55,7 +55,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2.5 text-sm">
               <li>
                 <a
-                  href={EXTENSIONS.citeguard.githubUrl}
+                  href={EXTENSIONS.citeguard.releaseUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="text-slate-600 hover:text-slate-900"
@@ -65,7 +65,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={EXTENSIONS.texclip.githubUrl}
+                  href={EXTENSIONS.texclip.releaseUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="text-slate-600 hover:text-slate-900"

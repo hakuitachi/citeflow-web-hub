@@ -171,7 +171,7 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
-                href={EXTENSIONS.citeguard.githubUrl}
+                href={EXTENSIONS.citeguard.releaseUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
@@ -226,7 +226,7 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
-                href={EXTENSIONS.texclip.githubUrl}
+                href={EXTENSIONS.texclip.releaseUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
@@ -304,7 +304,7 @@ export default function HomePage() {
                   className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
                 />
                 <a
-                  href={EXTENSIONS.citeguard.githubUrl}
+                  href={EXTENSIONS.citeguard.releaseUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900"
@@ -357,7 +357,7 @@ export default function HomePage() {
                   className="inline-flex items-center justify-center rounded-xl bg-tex-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-tex-800"
                 />
                 <a
-                  href={EXTENSIONS.texclip.githubUrl}
+                  href={EXTENSIONS.texclip.releaseUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"

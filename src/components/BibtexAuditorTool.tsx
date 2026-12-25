@@ -350,7 +350,7 @@ export function BibtexAuditorTool() {
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <a
-              href={EXTENSIONS.citeguard.githubUrl}
+              href={EXTENSIONS.citeguard.releaseUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl bg-cite-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cite-800"

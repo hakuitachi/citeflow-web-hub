@@ -110,7 +110,7 @@ export function ProUpgradeButton({
 
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
               <a
-                href={ext.githubUrl}
+                href={ext.releaseUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"

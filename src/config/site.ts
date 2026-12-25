@@ -16,6 +16,7 @@ export const EXTENSIONS = {
     description:
       "1-click BibTeX extraction, real-time retraction detection, hallucinated DOI checks, and automatic arXiv-to-published journal upgrades directly in your browser.",
     githubUrl: "https://github.com/hakuitachi/citeguard",
+    releaseUrl: "https://github.com/hakuitachi/citeguard/releases/latest",
     freeTier: "Free single-paper audit & BibTeX cleanup",
     proLifetimePrice: "$15",
     proAnnualPrice: "$29/yr",
@@ -26,8 +27,8 @@ export const EXTENSIONS = {
       "Protected acronym casing & IEEE/ACM/APA formatter",
       "100% browser-local execution — zero manuscript upload",
     ],
-    creemLifetimeUrl: process.env.NEXT_PUBLIC_CREEM_CITEGUARD_LIFETIME_URL || "",
-    creemAnnualUrl: process.env.NEXT_PUBLIC_CREEM_CITEGUARD_ANNUAL_URL || "",
+    creemLifetimeUrl: process.env.NEXT_PUBLIC_CREEM_CITEGUARD_LIFETIME_URL || "https://www.creem.io/payment/prod_iJaDsaIoPeL5HyQDk4lAn",
+    creemAnnualUrl: process.env.NEXT_PUBLIC_CREEM_CITEGUARD_ANNUAL_URL || "https://www.creem.io/payment/prod_7RXT66QqYScRTTo9SjhvPE",
     creemProductSlugLifetime: "citeguard-pro-lifetime",
     creemProductSlugAnnual: "citeguard-pro-annual",
   },
@@ -38,6 +39,7 @@ export const EXTENSIONS = {
     description:
       "Export AI research conversations with equations, Markdown tables, and citations straight to native editable Microsoft Word (.docx), Overleaf (.tex), and Obsidian (.md).",
     githubUrl: "https://github.com/hakuitachi/texclip",
+    releaseUrl: "https://github.com/hakuitachi/texclip/releases/latest",
     freeTier: "Free single-message equation & Markdown copy",
     proLifetimePrice: "$15",
     proFeatures: [
@@ -47,7 +49,7 @@ export const EXTENSIONS = {
       "Obsidian-ready Markdown with normalized MathJax delimiters",
       "100% local in-browser conversion — zero cloud servers",
     ],
-    creemLifetimeUrl: process.env.NEXT_PUBLIC_CREEM_TEXCLIP_LIFETIME_URL || "",
+    creemLifetimeUrl: process.env.NEXT_PUBLIC_CREEM_TEXCLIP_LIFETIME_URL || "https://www.creem.io/payment/prod_2qJAYnWdqCOfSoBs7Z5G8l",
     creemProductSlugLifetime: "texclip-pro-lifetime",
   },
 } as const;

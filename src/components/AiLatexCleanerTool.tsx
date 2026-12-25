@@ -335,7 +335,7 @@ export function AiLatexCleanerTool() {
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <a
-              href={EXTENSIONS.texclip.githubUrl}
+              href={EXTENSIONS.texclip.releaseUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl bg-tex-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-tex-800"
