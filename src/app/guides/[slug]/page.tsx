@@ -193,13 +193,13 @@ export default async function GuideDetailPage({
       <section className="mt-10">
         <h2 className="text-xl font-bold tracking-tight text-slate-900">Before &amp; After Example</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
             <div className="text-xs font-semibold text-rose-700">{guide.beforeLabel}</div>
             <pre className="mt-2.5 overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs leading-6 text-slate-100">
               <code>{guide.beforeSnippet}</code>
             </pre>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
             <div className="text-xs font-semibold text-emerald-700">{guide.afterLabel}</div>
             <pre className="mt-2.5 overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs leading-6 text-emerald-200">
               <code>{guide.afterSnippet}</code>
