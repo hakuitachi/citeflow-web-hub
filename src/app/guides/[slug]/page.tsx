@@ -1,0 +1,286 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowRight,
+  ChevronRight,
+  ShieldCheck,
+  FileCode2,
+  ExternalLink,
+  CheckCircle2,
+} from "lucide-react";
+import { ALL_GUIDES, getGuideBySlug, getRelatedGuides } from "@/data/guides";
+import { EXTENSIONS, SITE } from "@/config/site";
+import { ProUpgradeButton } from "@/components/ProUpgradeModal";
+
+export function generateStaticParams() {
+  return ALL_GUIDES.map((g) => ({ slug: g.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const guide = getGuideBySlug(slug);
+  if (!guide) return {};
+  const url = `${SITE.url}/guides/${guide.slug}`;
+  return {
+    title: `${guide.title} | ${SITE.name}`,
+    description: guide.metaDescription,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      title: guide.title,
+      description: guide.metaDescription,
+      url,
+    },
+  };
+}
+
+export default async function GuideDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const guide = getGuideBySlug(slug);
+  if (!guide) notFound();
+
+  const isCite = guide.category === "citeguard";
+  const ext = EXTENSIONS[guide.extensionKey];
+  const related = getRelatedGuides(guide, 4);
+  const pageUrl = `${SITE.url}/guides/${guide.slug}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        mainEntity: guide.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+      {
+        "@type": "HowTo",
+        name: guide.title,
+        description: guide.metaDescription,
+        step: guide.steps.map((step, idx) => ({
+          "@type": "HowToStep",
+          position: idx + 1,
+          name: step.title,
+          text: step.detail,
+        })),
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: isCite ? "CiteGuard" : "TeXClip",
+        applicationCategory: isCite ? "EducationalApplication" : "ProductivityApplication",
+        operatingSystem: "Chrome, Firefox, Edge, Web Browser",
+        url: `${SITE.url}${guide.toolPath}`,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+      },
+    ],
+  };
+
+  return (
+    <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+        <Link href="/" className="hover:text-slate-900">
+          Home
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <Link href="/guides" className="hover:text-slate-900">
+          Guides
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <span className="font-medium text-slate-700">{guide.shortTitle}</span>
+      </nav>
+
+      {/* Header */}
+      <header className="mt-5">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-semibold ${
+              isCite
+                ? "border-cite-600/25 bg-cite-50 text-cite-800"
+                : "border-tex-600/25 bg-tex-50 text-tex-800"
+            }`}
+          >
+            {isCite ? <ShieldCheck className="h-3.5 w-3.5" /> : <FileCode2 className="h-3.5 w-3.5" />}
+            {isCite ? "BibTeX & Citation Integrity" : "AI Chat → Word & LaTeX"}
+          </span>
+          <span className="text-slate-500">{guide.readTime}</span>
+          <span className="text-slate-300">·</span>
+          <time dateTime={guide.updatedAt} className="text-slate-500">
+            Updated {guide.updatedAt}
+          </time>
+        </div>
+
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl sm:leading-tight">
+          {guide.title}
+        </h1>
+      </header>
+
+      {/* Direct AEO Answer Box */}
+      <section
+        aria-label="Direct answer"
+        className={`mt-6 rounded-2xl border p-5 sm:p-6 ${
+          isCite
+            ? "border-cite-600/25 bg-cite-50/70"
+            : "border-tex-600/25 bg-tex-50/70"
+        }`}
+      >
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
+          Direct Answer
+        </div>
+        <p className="mt-2 text-base leading-7 text-slate-800">{guide.directAnswer}</p>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Link
+            href={guide.toolPath}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm ${
+              isCite ? "bg-cite-700 hover:bg-cite-800" : "bg-tex-700 hover:bg-tex-800"
+            }`}
+          >
+            {guide.toolLabel}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Step-by-Step Fix */}
+      <section className="mt-10">
+        <h2 className="text-xl font-bold tracking-tight text-slate-900">Step-by-Step Fix</h2>
+        <ol className="mt-5 space-y-4">
+          {guide.steps.map((step, idx) => (
+            <li
+              key={step.title}
+              className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5"
+            >
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
+                  isCite ? "bg-cite-700" : "bg-tex-700"
+                }`}
+              >
+                {idx + 1}
+              </span>
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">{step.title}</h3>
+                <p className="mt-1 text-sm leading-6 text-slate-600">{step.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Before / After Snippet */}
+      <section className="mt-10">
+        <h2 className="text-xl font-bold tracking-tight text-slate-900">Before &amp; After Example</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="text-xs font-semibold text-rose-700">{guide.beforeLabel}</div>
+            <pre className="mt-2.5 overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs leading-6 text-slate-100">
+              <code>{guide.beforeSnippet}</code>
+            </pre>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="text-xs font-semibold text-emerald-700">{guide.afterLabel}</div>
+            <pre className="mt-2.5 overflow-x-auto rounded-xl bg-slate-950 p-3.5 font-mono text-xs leading-6 text-emerald-200">
+              <code>{guide.afterSnippet}</code>
+            </pre>
+          </div>
+        </div>
+      </section>
+
+      {/* Extension CTA */}
+      <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <CheckCircle2 className={`h-4 w-4 ${isCite ? "text-cite-700" : "text-tex-700"}`} />
+              Automate this in your browser
+            </div>
+            <h2 className="mt-1 text-lg font-bold text-slate-900">
+              {ext.name} — {ext.subtitle}
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              {ext.freeTier}. Pro is{" "}
+              <strong className="text-slate-900">
+                {guide.extensionKey === "citeguard" ? "$15 lifetime / $29/yr" : "$15 lifetime"}
+              </strong>{" "}
+              via Creem License Key.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <a
+              href={ext.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+            >
+              Install {ext.name}
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <ProUpgradeButton
+              extensionKey={guide.extensionKey}
+              label="Get Pro ($15)"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* FAQs */}
+      <section className="mt-10">
+        <h2 className="text-xl font-bold tracking-tight text-slate-900">
+          Frequently Asked Questions
+        </h2>
+        <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+          {guide.faqs.map((faq) => (
+            <div key={faq.question} className="p-5">
+              <h3 className="text-base font-semibold text-slate-900">{faq.question}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Related Guides */}
+      <section className="mt-12 border-t border-slate-200 pt-8">
+        <h2 className="text-base font-bold text-slate-900">Related Guides</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {related.map((r) => (
+            <Link
+              key={r.slug}
+              href={`/guides/${r.slug}`}
+              className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-400"
+            >
+              <div className="text-sm font-semibold text-slate-900 group-hover:underline">
+                {r.shortTitle}
+              </div>
+              <p className="mt-1 line-clamp-2 text-xs text-slate-600">{r.metaDescription}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <meta itemProp="url" content={pageUrl} />
+    </article>
+  );
+}

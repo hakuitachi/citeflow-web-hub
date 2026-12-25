@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ShieldCheck, FileCode2, ArrowRight } from "lucide-react";
+import { BIBTEX_GUIDES } from "@/data/guides-bibtex";
+import { TEXCLIP_GUIDES } from "@/data/guides-texclip";
+import { SITE } from "@/config/site";
+
+export const metadata: Metadata = {
+  title: "20 BibTeX, DOI Retraction & AI LaTeX/Word Export Guides | CiteFlow Tools",
+  description:
+    "Step-by-step technical guides for checking retracted BibTeX references, detecting hallucinated DOIs, upgrading arXiv citations, and fixing ChatGPT/Claude LaTeX equations in Microsoft Word.",
+  alternates: {
+    canonical: `${SITE.url}/guides`,
+  },
+};
+
+export default function GuidesIndexPage() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="max-w-3xl">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Knowledge Base · 20 Technical Guides
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          BibTeX Integrity &amp; AI Math Export Playbooks
+        </h1>
+        <p className="mt-3 text-base leading-7 text-slate-600">
+          Concise, verified answers to the most common academic bibliography and AI-to-Word /
+          Overleaf formatting problems—each paired with a free browser-local tool.
+        </p>
+      </div>
+
+      <section className="mt-12">
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+          <ShieldCheck className="h-5 w-5 text-cite-700" />
+          <h2 className="text-lg font-bold text-slate-900">
+            BibTeX, DOI &amp; Retraction Auditing (10 Guides — CiteGuard)
+          </h2>
+        </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {BIBTEX_GUIDES.map((g) => (
+            <Link
+              key={g.slug}
+              href={`/guides/${g.slug}`}
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-cite-600/50 hover:shadow-sm"
+            >
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-cite-700">
+                  {g.readTime}
+                </span>
+                <h3 className="mt-1.5 text-base font-semibold leading-snug text-slate-900 group-hover:text-cite-700">
+                  {g.title}
+                </h3>
+                <p className="mt-2 text-xs leading-5 text-slate-600">{g.metaDescription}</p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-cite-700">
+                Read guide <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+          <FileCode2 className="h-5 w-5 text-tex-700" />
+          <h2 className="text-lg font-bold text-slate-900">
+            AI Chat to Word, LaTeX &amp; Obsidian Export (10 Guides — TeXClip)
+          </h2>
+        </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {TEXCLIP_GUIDES.map((g) => (
+            <Link
+              key={g.slug}
+              href={`/guides/${g.slug}`}
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-tex-600/50 hover:shadow-sm"
+            >
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-tex-700">
+                  {g.readTime}
+                </span>
+                <h3 className="mt-1.5 text-base font-semibold leading-snug text-slate-900 group-hover:text-tex-700">
+                  {g.title}
+                </h3>
+                <p className="mt-2 text-xs leading-5 text-slate-600">{g.metaDescription}</p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-tex-700">
+                Read guide <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
