@@ -99,7 +99,7 @@ export function AiLatexCleanerTool() {
       {/* Main Split Workspace */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Left: Raw AI Input */}
-        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="ai-raw-input" className="text-sm font-semibold text-slate-900">
               Raw ChatGPT / Claude / Perplexity Output
@@ -163,7 +163,7 @@ export function AiLatexCleanerTool() {
         </div>
 
         {/* Right: Multi-Format Output */}
-        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-3">
             {[
               { id: "preview" as const, label: "Live Preview", icon: Eye },
