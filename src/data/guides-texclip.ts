@@ -130,7 +130,7 @@ $$
       },
       {
         title: "Download .tex or paste straight into Overleaf",
-        detail: "Add \\usepackage{booktabs} and \\usepackage{amsmath} in your Overleaf preamble and compile with zero syntax errors.",
+        detail: "Add \\usepackage{booktabs} and \\usepackage{amsmath} in your Overleaf preamble and compile with zero syntax errors. If the same table is stored in Excel or Google Sheets instead of a Claude artifact, [convert the Excel or CSV table to LaTeX booktabs for Overleaf](/guides/export-excel-csv-tables-to-latex-booktabs-overleaf).",
       },
     ],
     beforeLabel: "Raw Claude Markdown table + math",

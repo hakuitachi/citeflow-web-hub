@@ -16,7 +16,7 @@ const BIBTEX_GUIDES_V1: GuidePage[] = [
     steps: [
       {
         title: "Extract DOIs from your .bib bibliography",
-        detail: "Copy your manuscript's references.bib file or list of DOIs. Entries without DOIs can still be matched by exact title through OpenAlex.",
+        detail: "Copy your manuscript's references.bib file or list of DOIs. Entries without DOIs can still be matched by exact title through OpenAlex. If those references were exported from an ORCID works list, also [verify the ORCID BibTeX export for retractions and missing DOIs](/guides/verify-orcid-bibtex-export-retractions-missing-dois) before you rely on the file.",
       },
       {
         title: "Query Crossref updated-by & OpenAlex is_retracted metadata",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -10,6 +11,34 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { ALL_GUIDES, getGuideBySlug, getRelatedGuides } from "@/data/guides";
+
+const GUIDE_LINK = /\[([^\]]+)\]\((\/guides\/[a-z0-9-]+)\)/g;
+
+function plainGuideText(text: string): string {
+  return text.replace(GUIDE_LINK, "$1");
+}
+
+function GuideText({ text }: { text: string }) {
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let i = 0;
+  for (const match of text.matchAll(GUIDE_LINK)) {
+    const index = match.index ?? 0;
+    if (index > last) nodes.push(text.slice(last, index));
+    nodes.push(
+      <Link
+        key={`${match[2]}-${i++}`}
+        href={match[2]}
+        className="font-medium text-slate-900 underline underline-offset-2"
+      >
+        {match[1]}
+      </Link>
+    );
+    last = index + match[0].length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return <>{nodes}</>;
+}
 import { ECOSYSTEM_TOOLS, EXTENSIONS, SITE } from "@/config/site";
 import { ProUpgradeButton } from "@/components/ProUpgradeModal";
 
@@ -63,7 +92,7 @@ export default async function GuideDetailPage({
           name: faq.question,
           acceptedAnswer: {
             "@type": "Answer",
-            text: faq.answer,
+            text: plainGuideText(faq.answer),
           },
         })),
       },
@@ -75,7 +104,7 @@ export default async function GuideDetailPage({
           "@type": "HowToStep",
           position: idx + 1,
           name: step.title,
-          text: step.detail,
+          text: plainGuideText(step.detail),
         })),
       },
       {
@@ -150,7 +179,7 @@ export default async function GuideDetailPage({
         <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
           Direct Answer
         </div>
-        <p className="mt-2 text-base leading-7 text-slate-800">{guide.directAnswer}</p>
+        <p className="mt-2 text-base leading-7 text-slate-800"><GuideText text={guide.directAnswer} /></p>
         <div className="mt-4 flex flex-wrap gap-2.5">
           <Link
             href={guide.toolPath}
@@ -182,7 +211,7 @@ export default async function GuideDetailPage({
               </span>
               <div>
                 <h3 className="text-base font-semibold text-slate-900">{step.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-slate-600">{step.detail}</p>
+                <p className="mt-1 text-sm leading-6 text-slate-600"><GuideText text={step.detail} /></p>
               </div>
             </li>
           ))}
@@ -266,7 +295,7 @@ export default async function GuideDetailPage({
           {guide.faqs.map((faq) => (
             <div key={faq.question} className="p-5">
               <h3 className="text-base font-semibold text-slate-900">{faq.question}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{faq.answer}</p>
+              <p className="mt-2 text-sm leading-6 text-slate-600"><GuideText text={faq.answer} /></p>
             </div>
           ))}
         </div>
