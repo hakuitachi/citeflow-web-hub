@@ -1,3 +1,4 @@
+import { ALL_GUIDES } from "@/data/guides";
 import Link from "next/link";
 import { ECOSYSTEM_TOOLS, EXTENSIONS, SITE } from "@/config/site";
 
@@ -58,7 +59,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/guides" className="text-slate-600 hover:text-slate-900">
-                  All 40 Academic &amp; LaTeX Guides
+                  All {ALL_GUIDES.length} Academic &amp; LaTeX Guides
                 </Link>
               </li>
             </ul>

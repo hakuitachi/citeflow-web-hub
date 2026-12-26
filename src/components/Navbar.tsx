@@ -1,5 +1,7 @@
 "use client";
 
+import { ALL_GUIDES } from "@/data/guides";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -19,7 +21,7 @@ const NAV_LINKS = [
   { href: "/tools/ai-latex-word-cleaner", label: "LaTeX Cleaner", icon: FileCode2 },
   { href: "/tools/csv-to-latex-booktabs", label: "Booktabs Table", icon: Table2 },
   { href: "/tools/arxiv-bibtex-upgrader", label: "arXiv Upgrader", icon: RefreshCw },
-  { href: "/guides", label: "40 Guides", icon: BookOpen },
+  { href: "/guides", label: `${ALL_GUIDES.length} Guides`, icon: BookOpen },
 ];
 
 export function Navbar() {

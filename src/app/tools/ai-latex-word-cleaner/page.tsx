@@ -1,3 +1,4 @@
+import { ALL_GUIDES } from "@/data/guides";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FileCode2, ArrowRight } from "lucide-react";
@@ -64,7 +65,7 @@ export default function AiLatexCleanerPage() {
             href="/guides"
             className="inline-flex items-center gap-1 text-sm font-semibold text-tex-700 hover:underline"
           >
-            All 40 Guides <ArrowRight className="h-4 w-4" />
+            All {ALL_GUIDES.length} Guides <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

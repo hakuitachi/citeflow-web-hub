@@ -242,6 +242,17 @@ export default async function GuideDetailPage({
               label="Get Pro ($15)"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
             />
+            {guide.extensionKey === "citeguard" && (
+              <a
+                href={EXTENSIONS.citeguard.creemAnnualUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-cite-600/30 bg-cite-50 px-4 py-2.5 text-sm font-semibold text-cite-800 hover:bg-cite-100"
+              >
+                Annual ($29/yr)
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
         </div>
       </section>

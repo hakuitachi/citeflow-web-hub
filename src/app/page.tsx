@@ -1,3 +1,4 @@
+import { ALL_GUIDES } from "@/data/guides";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -127,7 +128,7 @@ export default function HomePage() {
             href="/guides"
             className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-900"
           >
-            Browse 40 troubleshooting guides <ArrowRight className="h-4 w-4" />
+            Browse {ALL_GUIDES.length} troubleshooting guides <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -482,7 +483,7 @@ export default function HomePage() {
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <BookOpen className="h-3.5 w-3.5" />
-              40 High-Intent Technical Guides
+              {ALL_GUIDES.length} High-Intent Technical Guides
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Direct answers to the most painful citation &amp; LaTeX errors
@@ -492,7 +493,7 @@ export default function HomePage() {
             href="/guides"
             className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900 hover:underline"
           >
-            View all 40 guides <ArrowRight className="h-4 w-4" />
+            View all {ALL_GUIDES.length} guides <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 

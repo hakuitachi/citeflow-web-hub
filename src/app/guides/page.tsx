@@ -1,12 +1,13 @@
+import { ALL_GUIDES } from "@/data/guides";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, FileCode2, ArrowRight } from "lucide-react";
-import { BIBTEX_GUIDES } from "@/data/guides-bibtex";
-import { TEXCLIP_GUIDES } from "@/data/guides-texclip";
+const BIBTEX_GUIDES = ALL_GUIDES.filter((g) => g.category === "citeguard");
+const TEXCLIP_GUIDES = ALL_GUIDES.filter((g) => g.category === "texclip");
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "40 BibTeX, DOI Retraction & AI LaTeX/Word Export Guides | CiteFlow Tools",
+  title: `${ALL_GUIDES.length} BibTeX, DOI Retraction & AI LaTeX/Word Export Guides | CiteFlow Tools`,
   description:
     "Step-by-step technical guides for checking retracted BibTeX references, detecting hallucinated DOIs, upgrading arXiv citations, and fixing ChatGPT/Claude LaTeX equations in Microsoft Word.",
   alternates: {
@@ -19,7 +20,7 @@ export default function GuidesIndexPage() {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-          Knowledge Base · 40 Technical Guides
+          Knowledge Base · {ALL_GUIDES.length} Technical Guides
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           BibTeX Integrity &amp; AI Math Export Playbooks
@@ -34,7 +35,7 @@ export default function GuidesIndexPage() {
         <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
           <ShieldCheck className="h-5 w-5 text-cite-700" />
           <h2 className="text-lg font-bold text-slate-900">
-            BibTeX, DOI &amp; Retraction Auditing (20 Guides — CiteGuard)
+            BibTeX, DOI &amp; Retraction Auditing ({BIBTEX_GUIDES.length} Guides — CiteGuard)
           </h2>
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -65,7 +66,7 @@ export default function GuidesIndexPage() {
         <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
           <FileCode2 className="h-5 w-5 text-tex-700" />
           <h2 className="text-lg font-bold text-slate-900">
-            AI Chat to Word, LaTeX &amp; Obsidian Export (20 Guides — TeXClip)
+            AI Chat to Word, LaTeX &amp; Obsidian Export ({TEXCLIP_GUIDES.length} Guides — TeXClip)
           </h2>
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
