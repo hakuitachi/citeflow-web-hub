@@ -20,6 +20,12 @@ Zero-backend Next.js App Router hub uniting **4 free, no-login browser-local aca
 - [**CiteGuard Extension**](https://github.com/hakuitachi/citeguard) — One-click BibTeX auditing & retraction checking on Google Scholar, arXiv, IEEE Xplore, PubMed, and Overleaf.
 - [**TeXClip Extension**](https://github.com/hakuitachi/texclip) — One-click ChatGPT, Claude & Perplexity export to native Word OMML (`.docx`), LaTeX (`.tex`), and Obsidian Markdown.
 
+## Pro Checkout
+
+- CiteGuard Pro Lifetime $15: https://www.creem.io/payment/prod_iJaDsaIoPeL5HyQDk4lAn
+- CiteGuard Pro Annual $29/yr: https://www.creem.io/payment/prod_7RXT66QqYScRTTo9SjhvPE
+- TeXClip Pro Lifetime $15: https://www.creem.io/payment/prod_2qJAYnWdqCOfSoBs7Z5G8l
+
 ## Local Development
 
 ```bash
