@@ -1,23 +1,24 @@
-# CiteFlow Tools — Web Micro-Tools & 20 AEO Guides Hub
+# CiteFlow Tools — Free Browser-Local Academic Micro-Tools & 60 Guides
 
-Zero-backend Next.js App Router hub uniting **CiteGuard** and **TeXClip**:
+[![Live Site](https://img.shields.io/badge/Live-citeflow--web--hub.vercel.app-0f766e?style=flat-square)](https://citeflow-web-hub.vercel.app)
+[![Zero Backend](https://img.shields.io/badge/Privacy-100%25%20Browser--Local-1e293b?style=flat-square)](https://citeflow-web-hub.vercel.app)
 
-- `/` — Editorial hub showcasing both free micro-tools, extensions, and Free vs. Pro pricing
-- `/tools/bibtex-retraction-auditor` — Live browser-local BibTeX & DOI Retraction / Hallucination / arXiv-to-Published Auditor (Crossref + OpenAlex)
-- `/tools/ai-latex-word-cleaner` — Browser-local ChatGPT / Claude / Perplexity LaTeX, Markdown & Word (`.docx` + MathML) Cleaner (KaTeX + JSZip)
-- `/guides/[slug]` — 20 statically pre-rendered AEO/SEO guides with `FAQPage`, `HowTo`, and `SoftwareApplication` JSON-LD
-- `/sitemap.xml` & `/robots.txt` — Full static SEO metadata
+![CiteFlow Tools Live Walkthrough](assets/demo.gif)
 
-## Creem Checkout Wiring
+Zero-backend Next.js App Router hub uniting **4 free, no-login browser-local academic micro-tools** and **60 technical troubleshooting guides** alongside the **CiteGuard** and **TeXClip** browser extensions:
 
-Set these optional public environment variables in Vercel once your Creem Live products are created (with License Key enabled):
+## Free Browser-Local Micro-Tools (No Login, Zero Server Uploads)
 
-```bash
-NEXT_PUBLIC_SITE_URL=https://citeflow-web-hub.vercel.app
-NEXT_PUBLIC_CREEM_CITEGUARD_LIFETIME_URL=https://www.creem.io/payment/prod_...
-NEXT_PUBLIC_CREEM_CITEGUARD_ANNUAL_URL=https://www.creem.io/payment/prod_...
-NEXT_PUBLIC_CREEM_TEXCLIP_LIFETIME_URL=https://www.creem.io/payment/prod_...
-```
+- [**BibTeX & DOI Retraction Auditor**](https://citeflow-web-hub.vercel.app/tools/bibtex-retraction-auditor) — Audit `.bib` files against live **Crossref** and **OpenAlex** APIs to catch retracted papers, AI-hallucinated 404 DOIs, metadata mismatches, and missing acronym braces.
+- [**AI Chat LaTeX → Word (OMML) & Clean `.tex` Cleaner**](https://citeflow-web-hub.vercel.app/tools/ai-latex-word-cleaner) — Convert raw ChatGPT, Claude, DeepSeek, and Perplexity math (`\( ... \)`, `\[ ... \]`) and Markdown tables into editable Microsoft Word (`.docx` OMML), Overleaf-ready `.tex` (`booktabs`), and Obsidian Markdown.
+- [**CSV / Excel / Markdown → LaTeX Booktabs Generator**](https://citeflow-web-hub.vercel.app/tools/csv-to-latex-booktabs) — Generate publication-ready NeurIPS, IEEE (`table*`), and ICML/ICLR `booktabs` + `siunitx` tables with automatic per-column best-value bolding and second-best underlining.
+- [**Batch arXiv → Published BibTeX Upgrader**](https://citeflow-web-hub.vercel.app/tools/arxiv-bibtex-upgrader) — Paste arXiv IDs, URLs, or `.bib` entries to resolve peer-reviewed CVPR, NeurIPS, ICLR, ICML, and IEEE versions directly in your browser via OpenAlex + Crossref.
+
+## Companion Extensions & Guides
+
+- [**60 Troubleshooting Guides**](https://citeflow-web-hub.vercel.app/guides) — Statically pre-rendered AEO/SEO guides with `FAQPage`, `HowTo`, and `SoftwareApplication` JSON-LD.
+- [**CiteGuard Extension**](https://github.com/hakuitachi/citeguard) — One-click BibTeX auditing & retraction checking on Google Scholar, arXiv, IEEE Xplore, PubMed, and Overleaf.
+- [**TeXClip Extension**](https://github.com/hakuitachi/texclip) — One-click ChatGPT, Claude & Perplexity export to native Word OMML (`.docx`), LaTeX (`.tex`), and Obsidian Markdown.
 
 ## Local Development
 
