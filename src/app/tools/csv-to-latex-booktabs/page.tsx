@@ -102,6 +102,17 @@ export default function CsvToLatexBooktabsPage() {
           <span className="font-mono text-sm text-slate-800">siunitx</span> LaTeX tables with
           automatic per-column best-value bolding and second-best underlining.
         </p>
+        <p className="mt-3 text-base leading-7 text-slate-600">
+          If the table is still in Excel, Google Sheets, or a CSV export and you need the Overleaf
+          steps around this generator,{" "}
+          <Link
+            href="/guides/export-excel-csv-tables-to-latex-booktabs-overleaf"
+            className="font-semibold text-tex-700 underline decoration-tex-700/30 underline-offset-2 hover:decoration-tex-700"
+          >
+            convert the Excel or CSV table to LaTeX booktabs for Overleaf
+          </Link>
+          .
+        </p>
       </div>
 
       <div className="mt-8">

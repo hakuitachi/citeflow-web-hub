@@ -46,6 +46,16 @@ export default function BibtexAuditorPage() {
           Catch retracted citations, AI-hallucinated 404 DOIs, outdated arXiv preprints, and
           unbraced title acronyms before submitting to IEEE, ACM, NeurIPS, or Springer.
         </p>
+        <p className="mt-3 text-base leading-7 text-slate-600">
+          If the .bib file was exported from an ORCID works list, also{" "}
+          <Link
+            href="/guides/verify-orcid-bibtex-export-retractions-missing-dois"
+            className="font-semibold text-cite-700 underline decoration-cite-700/30 underline-offset-2 hover:decoration-cite-700"
+          >
+            verify the ORCID BibTeX export for retractions and missing DOIs
+          </Link>{" "}
+          before you rely on those entries.
+        </p>
       </div>
 
       <div className="mt-8">
