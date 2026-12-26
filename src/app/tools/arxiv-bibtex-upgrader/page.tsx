@@ -28,7 +28,7 @@ const FAQS = [
   {
     question: "How does the arXiv BibTeX Upgrader detect published conference and journal versions?",
     answer:
-      "Your browser queries OpenAlex directly using the arXiv DOI (10.48550/arXiv.<id>) to check published conference/journal locations, then cross-verifies against Crossref to retrieve official publisher DOIs, volume numbers, and page ranges (such as IEEE CVPR proceedings), with a Semantic Scholar fallback for ML venues without Crossref DOIs.",
+      "Your browser queries OpenAlex directly using the arXiv DOI (10.48550/arXiv.<id>) to check published conference/journal locations, then cross-verifies against Crossref to retrieve official publisher DOIs, volume numbers, and page ranges (such as IEEE CVPR proceedings).",
   },
   {
     question: "Will it preserve my existing Overleaf BibTeX cite keys?",

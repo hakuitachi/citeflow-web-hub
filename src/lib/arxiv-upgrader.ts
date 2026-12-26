@@ -17,7 +17,7 @@ export interface ArxivUpgradeResult {
   baseArxivId: string;
   citeKey: string;
   status: UpgradeStatus;
-  source: "OpenAlex" | "Crossref" | "Crossref + OpenAlex" | "Semantic Scholar" | "arXiv";
+  source: "OpenAlex" | "Crossref" | "Crossref + OpenAlex" | "arXiv";
   title: string;
   authors: string;
   preprintYear: string;
@@ -320,7 +320,6 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
   let publishedType: string | undefined;
   let usedOpenAlex = false;
   let usedCrossref = false;
-  let usedS2 = false;
 
   // Stage 1: OpenAlex direct lookup by arXiv DOI
   try {
@@ -411,41 +410,6 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
     }
   }
 
-  // Stage 3: Semantic Scholar fallback for ML conferences without Crossref DOIs (e.g. NeurIPS/ICLR/ICML)
-  if (!publishedVenue) {
-    try {
-      const s2Res = await fetch(
-        `https://api.semanticscholar.org/graph/v1/paper/ARXIV:${encodeURIComponent(baseId)}?fields=title,year,venue,publicationVenue,externalIds,authors,journal`,
-        { headers: { Accept: "application/json" } }
-      );
-      if (s2Res.ok) {
-        const p = (await s2Res.json()) as SemanticScholarPaper;
-        if (p.title && title.startsWith("arXiv:")) title = p.title;
-        if (!authors && p.authors && p.authors.length > 0) {
-          authors = p.authors.map((a) => a.name).filter(Boolean).join(" and ");
-        }
-        const venueCandidate = p.publicationVenue?.name || p.venue || "";
-        if (venueCandidate && !/^arxiv$/i.test(venueCandidate.trim())) {
-          usedS2 = true;
-          publishedVenue = normalizeVenueName(venueCandidate);
-          publishedYear = p.year ? String(p.year) : preprintYear;
-          publishedType = p.publicationVenue?.type || "conference";
-          if (p.externalIds?.DOI && !/^10\.48550\//i.test(p.externalIds.DOI)) {
-            publishedDoi = p.externalIds.DOI;
-          }
-          if (p.journal?.volume && !/arxiv/i.test(p.journal.name || "")) {
-            publishedVolume = p.journal.volume;
-          }
-          if (p.journal?.pages && !/arxiv/i.test(p.journal.name || "")) {
-            publishedPages = p.journal.pages;
-          }
-        }
-      }
-    } catch {
-      // Ignore rate limit or CORS fallback failure
-    }
-  }
-
   const citeKey =
     item.originalCiteKey ||
     buildCiteKey(authors, publishedYear || preprintYear, title, baseId);
@@ -459,9 +423,7 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
         ? "Crossref + OpenAlex"
         : usedCrossref
           ? "Crossref"
-          : usedOpenAlex
-            ? "OpenAlex"
-            : "Semantic Scholar";
+          : "OpenAlex";
 
     const upgradedBibtex = formatBibTeX({
       entryType,
