@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EXTENSIONS, SITE } from "@/config/site";
+import { ECOSYSTEM_TOOLS, EXTENSIONS, SITE } from "@/config/site";
 
 export function Footer() {
   return (
@@ -42,7 +42,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/guides" className="text-slate-600 hover:text-slate-900">
-                  All 20 Academic &amp; LaTeX Guides
+                  All 40 Academic &amp; LaTeX Guides
                 </Link>
               </li>
             </ul>
@@ -114,7 +114,34 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
+        <div className="mt-10 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Related Research Tools &amp; Sister Projects
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {ECOSYSTEM_TOOLS.map((tool) => (
+              <a
+                key={tool.href}
+                href={tool.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition hover:border-slate-400"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold text-slate-900 group-hover:underline">
+                    {tool.name}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                    {tool.badge}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{tool.description}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} CiteFlow Tools. Runs 100% locally in your browser.</p>
           <p>
             Public scholarly metadata powered by Crossref &amp; OpenAlex APIs. Payments &amp;

@@ -125,7 +125,7 @@ export default function HomePage() {
             href="/guides"
             className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 hover:text-slate-900"
           >
-            Browse 20 troubleshooting guides <ArrowRight className="h-4 w-4" />
+            Browse 40 troubleshooting guides <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -370,13 +370,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 20 High-Intent AEO Question Guides Preview */}
+      {/* 40 High-Intent AEO Question Guides Preview */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <BookOpen className="h-3.5 w-3.5" />
-              20 High-Intent Technical Guides
+              40 High-Intent Technical Guides
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Direct answers to the most painful citation &amp; LaTeX errors
@@ -386,7 +386,7 @@ export default function HomePage() {
             href="/guides"
             className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900 hover:underline"
           >
-            View all 20 guides <ArrowRight className="h-4 w-4" />
+            View all 40 guides <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -394,7 +394,7 @@ export default function HomePage() {
           <div>
             <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cite-800">
               <ShieldCheck className="h-4 w-4" />
-              BibTeX, DOI &amp; Retraction Integrity (10)
+              BibTeX, DOI &amp; Retraction Integrity (20)
             </h3>
             <ul className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
               {BIBTEX_GUIDES.map((g) => (
@@ -414,7 +414,7 @@ export default function HomePage() {
           <div>
             <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-tex-800">
               <FileCode2 className="h-4 w-4" />
-              ChatGPT / Claude / Perplexity → Word &amp; LaTeX (10)
+              ChatGPT / Claude / Perplexity → Word &amp; LaTeX (20)
             </h3>
             <ul className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
               {TEXCLIP_GUIDES.map((g) => (

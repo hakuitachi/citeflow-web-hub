@@ -10,7 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { ALL_GUIDES, getGuideBySlug, getRelatedGuides } from "@/data/guides";
-import { EXTENSIONS, SITE } from "@/config/site";
+import { ECOSYSTEM_TOOLS, EXTENSIONS, SITE } from "@/config/site";
 import { ProUpgradeButton } from "@/components/ProUpgradeModal";
 
 export function generateStaticParams() {
@@ -276,6 +276,34 @@ export default async function GuideDetailPage({
               </div>
               <p className="mt-1 line-clamp-2 text-xs text-slate-600">{r.metaDescription}</p>
             </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Companion Research Ecosystem Links */}
+      <section className="mt-10 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+        <h2 className="text-sm font-bold text-slate-900">
+          Companion Academic &amp; AI Research Tools
+        </h2>
+        <p className="mt-1 text-xs leading-5 text-slate-600">
+          Pair CiteFlow with our sister zero-friction research tools for full manuscript preflight
+          and AI workflow discovery:
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {ECOSYSTEM_TOOLS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-slate-400"
+            >
+              <div className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-900 group-hover:underline">
+                <span>{item.name}</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              </div>
+              <p className="mt-1 text-xs leading-5 text-slate-600">{item.description}</p>
+            </a>
           ))}
         </div>
       </section>

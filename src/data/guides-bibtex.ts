@@ -1,6 +1,7 @@
 import type { GuidePage } from "./guide-types";
+import { BIBTEX_GUIDES_V2 } from "./guides-bibtex-v2";
 
-export const BIBTEX_GUIDES: GuidePage[] = [
+const BIBTEX_GUIDES_V1: GuidePage[] = [
   {
     slug: "check-bibtex-retracted-before-ieee-submission",
     category: "citeguard",
@@ -541,3 +542,5 @@ OpenAlex: is_retracted === true -> Instant Red Flag`,
     extensionKey: "citeguard",
   },
 ];
+
+export const BIBTEX_GUIDES: GuidePage[] = [...BIBTEX_GUIDES_V1, ...BIBTEX_GUIDES_V2];

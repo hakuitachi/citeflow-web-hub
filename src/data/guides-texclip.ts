@@ -1,6 +1,7 @@
 import type { GuidePage } from "./guide-types";
+import { TEXCLIP_GUIDES_V2 } from "./guides-texclip-v2";
 
-export const TEXCLIP_GUIDES: GuidePage[] = [
+const TEXCLIP_GUIDES_V1: GuidePage[] = [
   {
     slug: "fix-broken-latex-equations-chatgpt-to-word",
     category: "texclip",
@@ -532,3 +533,5 @@ Network payload of your manuscript text: 0 bytes`,
     extensionKey: "texclip",
   },
 ];
+
+export const TEXCLIP_GUIDES: GuidePage[] = [...TEXCLIP_GUIDES_V1, ...TEXCLIP_GUIDES_V2];

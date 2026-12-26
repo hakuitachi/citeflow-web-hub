@@ -53,3 +53,20 @@ export const EXTENSIONS = {
     creemProductSlugLifetime: "texclip-pro-lifetime",
   },
 } as const;
+
+export const ECOSYSTEM_TOOLS = [
+  {
+    name: "Draft & Ledger Academic Tools",
+    href: "https://draftledger.store/tools",
+    badge: "CiteCheck & LaTeX Preflight",
+    description:
+      "Free browser-local CiteCheck for BibTeX verification and LaTeX manuscript preflight checks before journal submission.",
+  },
+  {
+    name: "LabBench Index",
+    href: "https://labbench-index.vercel.app",
+    badge: "110+ Verified AI & MCP Tools",
+    description:
+      "Curated directory of 110+ verified AI, MCP, and developer tools for academic researchers and engineers.",
+  },
+] as const;

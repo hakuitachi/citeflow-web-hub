@@ -8,7 +8,7 @@ import { Menu, X, ShieldCheck, FileCode2, BookOpen, ArrowUpRight } from "lucide-
 const NAV_LINKS = [
   { href: "/tools/bibtex-retraction-auditor", label: "BibTeX Auditor", icon: ShieldCheck },
   { href: "/tools/ai-latex-word-cleaner", label: "AI LaTeX Cleaner", icon: FileCode2 },
-  { href: "/guides", label: "20 Guides", icon: BookOpen },
+  { href: "/guides", label: "40 Guides", icon: BookOpen },
 ];
 
 export function Navbar() {
