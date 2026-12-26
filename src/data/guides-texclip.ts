@@ -271,8 +271,8 @@ $$
         answer: "Yes, header cells are wrapped in \textbf{...} automatically.",
       },
     ],
-    toolPath: "/tools/ai-latex-word-cleaner",
-    toolLabel: "Convert Markdown Table to LaTeX",
+    toolPath: "/tools/csv-to-latex-booktabs",
+    toolLabel: "Open CSV & Markdown to LaTeX Booktabs Generator",
     extensionKey: "texclip",
   },
   {

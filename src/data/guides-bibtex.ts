@@ -165,8 +165,8 @@ const BIBTEX_GUIDES_V1: GuidePage[] = [
         answer: "Yes. When browsing any arxiv.org/abs/ page, CiteGuard shows a badge if a peer-reviewed version is already published and lets you copy its BibTeX in one click.",
       },
     ],
-    toolPath: "/tools/bibtex-retraction-auditor",
-    toolLabel: "Upgrade arXiv Citations Now",
+    toolPath: "/tools/arxiv-bibtex-upgrader",
+    toolLabel: "Open Batch arXiv to Published BibTeX Upgrader",
     extensionKey: "citeguard",
   },
   {

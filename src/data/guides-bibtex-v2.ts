@@ -95,8 +95,8 @@ export const BIBTEX_GUIDES_V2: GuidePage[] = [
         "answer": "Yes. CiteGuard Pro ($15 lifetime) scans your entire Overleaf .bib tab locally and upgrades every published arXiv preprint in a single batch."
       }
     ],
-    "toolPath": "/tools/bibtex-retraction-auditor",
-    "toolLabel": "Scan & Upgrade arXiv Preprints Now",
+    "toolPath": "/tools/arxiv-bibtex-upgrader",
+    "toolLabel": "Open Batch arXiv to Published BibTeX Upgrader",
     "extensionKey": "citeguard"
   },
   {

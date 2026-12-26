@@ -41,6 +41,22 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="/tools/csv-to-latex-booktabs"
+                  className="text-slate-600 hover:text-slate-900"
+                >
+                  CSV &amp; Markdown to LaTeX Booktabs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tools/arxiv-bibtex-upgrader"
+                  className="text-slate-600 hover:text-slate-900"
+                >
+                  Batch arXiv to Published BibTeX Upgrader
+                </Link>
+              </li>
+              <li>
                 <Link href="/guides" className="text-slate-600 hover:text-slate-900">
                   All 40 Academic &amp; LaTeX Guides
                 </Link>

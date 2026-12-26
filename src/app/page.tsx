@@ -9,6 +9,8 @@ import {
   BookOpen,
   ExternalLink,
   Layers,
+  Table2,
+  RefreshCw,
 } from "lucide-react";
 import { EXTENSIONS, SITE } from "@/config/site";
 import { BIBTEX_GUIDES } from "@/data/guides-bibtex";
@@ -101,7 +103,7 @@ export default function HomePage() {
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Free Web + Pro Extensions</h2>
                 <p className="mt-0.5 text-xs leading-5 text-slate-600">
-                  Use both web micro-tools free forever, or install CiteGuard &amp; TeXClip for
+                  Use all 4 web micro-tools free forever, or install CiteGuard &amp; TeXClip for
                   1-click in-page workflow.
                 </p>
               </div>
@@ -118,7 +120,7 @@ export default function HomePage() {
               Free Browser Micro-Tools
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Two high-precision utilities, zero login required
+              Four high-precision utilities, zero login required
             </h2>
           </div>
           <Link
@@ -232,6 +234,110 @@ export default function HomePage() {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 TeXClip Extension
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Card 3: CSV / Markdown to LaTeX Booktabs */}
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-tex-600/25 bg-tex-50 px-3 py-1 text-xs font-semibold text-tex-800">
+                  <Table2 className="h-3.5 w-3.5" />
+                  NeurIPS / IEEE / ICML Tables
+                </span>
+                <span className="font-mono text-xs text-slate-400">/tools/csv-to-latex-booktabs</span>
+              </div>
+              <h3 className="mt-4 text-xl font-bold tracking-tight text-slate-900">
+                CSV, Excel &amp; Markdown to LaTeX Booktabs
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Paste CSV, Excel/Sheets TSV, or Markdown benchmark tables. Generate camera-ready{" "}
+                <span className="font-mono">booktabs</span> + <span className="font-mono">siunitx</span>{" "}
+                LaTeX with per-column auto-bold best values and second-best underlining.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm text-slate-700">
+                {[
+                  "Auto-detects CSV, Excel/Sheets TSV & Markdown pipe tables",
+                  "NeurIPS, IEEE two-column (table*), and ICML/ICLR presets",
+                  "Per-column Max ↑ / Min ↓ auto-bolding with siunitx alignment",
+                  "Live publication preview + 1-click Copy & .tex download",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-tex-700" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+              <Link
+                href="/tools/csv-to-latex-booktabs"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-tex-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-tex-800"
+              >
+                Open Booktabs Generator
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href={EXTENSIONS.texclip.creemLifetimeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                TeXClip Pro ($15)
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Card 4: Batch arXiv to Published BibTeX Upgrader */}
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-cite-600/25 bg-cite-50 px-3 py-1 text-xs font-semibold text-cite-800">
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Live OpenAlex + Crossref
+                </span>
+                <span className="font-mono text-xs text-slate-400">/tools/arxiv-bibtex-upgrader</span>
+              </div>
+              <h3 className="mt-4 text-xl font-bold tracking-tight text-slate-900">
+                Batch arXiv to Published BibTeX Upgrader
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Paste arXiv IDs, URLs, or <span className="font-mono">@misc</span> entries. Find
+                published CVPR, NeurIPS, ICML, ICLR, and IEEE versions with official DOIs and export
+                clean <span className="font-mono">upgraded.bib</span> locally.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm text-slate-700">
+                {[
+                  "Batch lookup via live browser-direct OpenAlex + Crossref APIs",
+                  "Preserves your Overleaf cite keys & protects title acronyms",
+                  "Distinguishes Published Upgrades from Still Preprint entries",
+                  "1-click Replace & Copy BibTeX or Download upgraded.bib",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-cite-700" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+              <Link
+                href="/tools/arxiv-bibtex-upgrader"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-cite-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cite-800"
+              >
+                Open arXiv Upgrader
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href={EXTENSIONS.citeguard.creemLifetimeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                CiteGuard Pro ($15)
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>

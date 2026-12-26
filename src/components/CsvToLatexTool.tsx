@@ -1,0 +1,451 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  Table2,
+  Copy,
+  Check,
+  Download,
+  Sparkles,
+  ArrowUp,
+  ArrowDown,
+  Minus,
+  ExternalLink,
+  SlidersHorizontal,
+} from "lucide-react";
+import {
+  SAMPLE_PRESETS,
+  detectAndParseTable,
+  generateBooktabsLatex,
+  type ColumnOptimization,
+  type VenuePreset,
+} from "@/lib/csv-to-latex";
+import { EXTENSIONS } from "@/config/site";
+
+const FORMAT_LABELS = {
+  csv: "CSV Detected",
+  tsv: "TSV (Excel / Sheets)",
+  markdown: "Markdown Table",
+} as const;
+
+export function CsvToLatexTool() {
+  const initial = SAMPLE_PRESETS[0];
+  const [rawInput, setRawInput] = useState(initial.data);
+  const [venue, setVenue] = useState<VenuePreset>(initial.venue);
+  const [useSiunitx, setUseSiunitx] = useState(true);
+  const [underlineSecondBest, setUnderlineSecondBest] = useState(true);
+  const [useResizebox, setUseResizebox] = useState(false);
+  const [caption, setCaption] = useState(initial.caption);
+  const [label, setLabel] = useState(initial.tableLabel);
+  const [customModes, setCustomModes] = useState<Record<number, ColumnOptimization>>({});
+  const [copied, setCopied] = useState(false);
+
+  const parsed = useMemo(() => detectAndParseTable(rawInput), [rawInput]);
+
+  const effectiveModes = useMemo<ColumnOptimization[]>(() => {
+    if (!parsed) return [];
+    return parsed.defaultOptimization.map((def, idx) => customModes[idx] ?? def);
+  }, [parsed, customModes]);
+
+  const output = useMemo(() => {
+    if (!parsed) return null;
+    return generateBooktabsLatex(parsed, {
+      venue,
+      useSiunitx,
+      underlineSecondBest,
+      useResizebox,
+      caption,
+      label,
+      columnModes: effectiveModes,
+    });
+  }, [parsed, venue, useSiunitx, underlineSecondBest, useResizebox, caption, label, effectiveModes]);
+
+  function loadPreset(presetId: string) {
+    const preset = SAMPLE_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    setRawInput(preset.data);
+    setVenue(preset.venue);
+    setCaption(preset.caption);
+    setLabel(preset.tableLabel);
+    setCustomModes({});
+  }
+
+  function cycleColumnMode(colIdx: number) {
+    const current = effectiveModes[colIdx] ?? "none";
+    const next: ColumnOptimization =
+      current === "max" ? "min" : current === "min" ? "none" : "max";
+    setCustomModes((prev) => ({ ...prev, [colIdx]: next }));
+  }
+
+  async function handleCopy() {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output.latex);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Fallback
+    }
+  }
+
+  function handleDownload() {
+    if (!output) return;
+    const blob = new Blob([output.latex], { type: "application/x-tex;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const safeName = (label || "table").replace(/[^a-zA-Z0-9_-]/g, "_");
+    a.download = `${safeName}.tex`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Top Toolbar: Presets & Venue */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Sample Presets:
+            </span>
+            {SAMPLE_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => loadPreset(preset.id)}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-tex-600/40 hover:bg-tex-50 hover:text-tex-800"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Venue Preset:
+            </span>
+            {(
+              [
+                { id: "neurips", label: "NeurIPS" },
+                { id: "ieee", label: "IEEE (table*)" },
+                { id: "icml", label: "ICML / ICLR" },
+              ] as const
+            ).map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setVenue(v.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  venue === v.id
+                    ? "bg-tex-700 text-white shadow-sm"
+                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Column Workspace */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left: Input + Controls */}
+        <div className="min-w-0 space-y-5 lg:col-span-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="csv-table-input" className="text-sm font-semibold text-slate-900">
+                Paste CSV, Excel / Sheets TSV, or Markdown Table
+              </label>
+              {parsed && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-tex-600/25 bg-tex-50 px-2.5 py-0.5 text-[11px] font-semibold text-tex-800">
+                  <Table2 className="h-3 w-3" />
+                  {FORMAT_LABELS[parsed.format]} · {parsed.rows.length} rows × {parsed.headers.length} cols
+                </span>
+              )}
+            </div>
+            <textarea
+              id="csv-table-input"
+              value={rawInput}
+              onChange={(e) => {
+                setRawInput(e.target.value);
+                setCustomModes({});
+              }}
+              rows={9}
+              spellCheck={false}
+              placeholder="Model,Accuracy (%),Latency (ms)&#10;Baseline,78.4,8.2&#10;Proposed,84.6,5.1"
+              className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 font-mono text-xs leading-6 text-slate-800 focus:border-tex-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tex-600/15"
+            />
+          </div>
+
+          {/* Per-column Auto-Bold Controls */}
+          {parsed && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <SlidersHorizontal className="h-4 w-4 text-tex-700" />
+                Per-Column Auto-Bold Best Value
+              </div>
+              <p className="mt-1 text-xs leading-5 text-slate-500">
+                Click any numeric column chip to toggle <span className="font-semibold text-slate-700">Max ↑</span> (bold highest),{" "}
+                <span className="font-semibold text-slate-700">Min ↓</span> (bold lowest), or{" "}
+                <span className="font-semibold text-slate-700">Off</span>.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {parsed.headers.map((header, idx) => {
+                  const isNum = parsed.numericColumns[idx];
+                  const mode = effectiveModes[idx] ?? "none";
+                  if (!isNum) {
+                    return (
+                      <span
+                        key={`col-${idx}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-400"
+                      >
+                        {header} · Text
+                      </span>
+                    );
+                  }
+                  return (
+                    <button
+                      key={`col-${idx}`}
+                      type="button"
+                      onClick={() => cycleColumnMode(idx)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                        mode === "max"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                          : mode === "min"
+                            ? "border-tex-600/30 bg-tex-50 text-tex-800 hover:bg-tex-100"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span>{header}</span>
+                      {mode === "max" && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">
+                          <ArrowUp className="h-2.5 w-2.5" /> Max
+                        </span>
+                      )}
+                      {mode === "min" && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-tex-700 px-1.5 py-0.5 text-[10px] text-white">
+                          <ArrowDown className="h-2.5 w-2.5" /> Min
+                        </span>
+                      )}
+                      {mode === "none" && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-600">
+                          <Minus className="h-2.5 w-2.5" /> Off
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Formatting Toggles & Caption/Label */}
+              <div className="mt-5 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={useSiunitx}
+                    onChange={(e) => setUseSiunitx(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-tex-700 focus:ring-tex-600"
+                  />
+                  <span>
+                    Use <code className="font-mono text-[11px]">siunitx</code> S-columns
+                  </span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={underlineSecondBest}
+                    onChange={(e) => setUnderlineSecondBest(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-tex-700 focus:ring-tex-600"
+                  />
+                  <span>Underline 2nd-best value</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={useResizebox}
+                    onChange={(e) => setUseResizebox(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-tex-700 focus:ring-tex-600"
+                  />
+                  <span>
+                    Wrap with <code className="font-mono text-[11px]">\resizebox&#123;\linewidth&#125;&#123;!&#125;</code>
+                  </span>
+                </label>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label htmlFor="table-caption" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Table Caption
+                  </label>
+                  <input
+                    id="table-caption"
+                    type="text"
+                    value={caption}
+                    onChange={(e) => setCaption(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-tex-600 focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="table-label" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    LaTeX Label
+                  </label>
+                  <input
+                    id="table-label"
+                    type="text"
+                    value={label}
+                    onChange={(e) => setLabel(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 focus:border-tex-600 focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Live Booktabs Preview + Generated LaTeX */}
+        <div className="min-w-0 space-y-5 lg:col-span-7">
+          {/* Rendered Booktabs Table Preview */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-slate-900">
+                Publication Table Preview (booktabs style)
+              </h2>
+              <div className="flex items-center gap-3 text-[11px] text-slate-500">
+                <span className="font-bold text-slate-900">Bold = Best</span>
+                {underlineSecondBest && <span className="underline text-slate-700">Underline = 2nd Best</span>}
+              </div>
+            </div>
+
+            {parsed && output ? (
+              <div className="mt-4 overflow-x-auto">
+                <p className="mb-2.5 text-center text-xs text-slate-600">
+                  <span className="font-semibold text-slate-900">Table 1:</span> {caption}
+                </p>
+                <table className="w-full min-w-[460px] border-collapse text-xs">
+                  <thead>
+                    <tr className="border-t-2 border-b border-slate-900">
+                      {parsed.headers.map((h, i) => (
+                        <th
+                          key={`th-${i}`}
+                          className={`px-3 py-2 font-semibold text-slate-900 ${
+                            i === 0 && !parsed.numericColumns[i] ? "text-left" : "text-right"
+                          }`}
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="border-b-2 border-slate-900">
+                    {output.rankedRows.map((row, rIdx) => (
+                      <tr key={`tr-${rIdx}`} className="hover:bg-slate-50/70">
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={`td-${rIdx}-${cIdx}`}
+                            className={`px-3 py-2 tabular-nums ${
+                              cIdx === 0 && !parsed.numericColumns[cIdx]
+                                ? "text-left font-medium text-slate-800"
+                                : "text-right text-slate-700"
+                            } ${cell.isBest ? "font-bold text-slate-950" : ""} ${
+                              cell.isSecondBest ? "underline decoration-slate-500 underline-offset-2" : ""
+                            }`}
+                          >
+                            {cell.cleanDisplay}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500">
+                Paste at least a header row and one data row (CSV, TSV, or Markdown table) to render preview.
+              </div>
+            )}
+          </div>
+
+          {/* Generated LaTeX Code */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-950 p-4 text-slate-100 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-white">Generated LaTeX Code</span>
+                {output && (
+                  <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-tex-100">
+                    \usepackage&#123;{output.packages.join(", ")}&#125;
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  disabled={!output}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-tex-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-tex-700 disabled:opacity-40"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? "Copied!" : "Copy LaTeX"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  disabled={!output}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 disabled:opacity-40"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download .tex
+                </button>
+              </div>
+            </div>
+            <pre className="mt-3 max-h-[380px] overflow-auto rounded-xl bg-slate-900/90 p-3.5 font-mono text-xs leading-6 text-slate-200">
+              <code>{output ? output.latex : "% Paste tabular data to generate booktabs LaTeX."}</code>
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      {/* Conversion CTA Card: TeXClip Pro + Draft & Ledger Companion */}
+      <div className="rounded-2xl border border-tex-600/25 bg-gradient-to-br from-tex-50/70 via-white to-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-tex-100 px-2.5 py-0.5 text-[11px] font-semibold text-tex-800">
+              <Sparkles className="h-3 w-3" />
+              Export AI Research Threads in 1 Click
+            </div>
+            <h3 className="mt-2 text-lg font-bold tracking-tight text-slate-900">
+              Need full ChatGPT, Claude &amp; Perplexity conversations in Word (.docx) or LaTeX?
+            </h3>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              <strong>TeXClip Pro ($15 Lifetime)</strong> runs 100% locally in Chrome, Firefox, and
+              Edge—turning multi-turn AI derivations, native editable Word equations, and Markdown
+              tables into clean Overleaf <span className="font-mono">.tex</span> and{" "}
+              <span className="font-mono">.docx</span> with one click.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2.5 sm:flex-row lg:shrink-0">
+            <a
+              href={EXTENSIONS.texclip.creemLifetimeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-tex-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-tex-800"
+            >
+              Get TeXClip Pro — $15 Lifetime
+              <ExternalLink className="h-4 w-4" />
+            </a>
+            <a
+              href="https://draftledger.store/tools"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
+            >
+              Draft &amp; Ledger LaTeX Preflight
+              <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -23,7 +23,7 @@ export interface GuidePage {
   afterLabel: string;
   afterSnippet: string;
   faqs: GuideFaq[];
-  toolPath: "/tools/bibtex-retraction-auditor" | "/tools/ai-latex-word-cleaner";
+  toolPath: "/tools/bibtex-retraction-auditor" | "/tools/ai-latex-word-cleaner" | "/tools/csv-to-latex-booktabs" | "/tools/arxiv-bibtex-upgrader";
   toolLabel: string;
   extensionKey: "citeguard" | "texclip";
 }

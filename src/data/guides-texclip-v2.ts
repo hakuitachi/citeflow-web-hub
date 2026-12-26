@@ -242,8 +242,8 @@ export const TEXCLIP_GUIDES_V2: GuidePage[] = [
         "answer": "Yes. Paste any ChatGPT or Claude reply containing Markdown tables into the AI LaTeX Cleaner and switch to the LaTeX (.tex) output tab."
       }
     ],
-    "toolPath": "/tools/ai-latex-word-cleaner",
-    "toolLabel": "Convert Markdown Tables to LaTeX booktabs",
+    "toolPath": "/tools/csv-to-latex-booktabs",
+    "toolLabel": "Open CSV & Markdown to LaTeX Booktabs Generator",
     "extensionKey": "texclip"
   },
   {
