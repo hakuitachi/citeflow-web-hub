@@ -505,6 +505,21 @@ export default function HomePage() {
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Direct answers to the most painful citation &amp; LaTeX errors
             </h2>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+              If the numbers are still in a spreadsheet, start with the{" "}
+              <Link href="/tools/csv-to-latex-booktabs" className="font-semibold text-slate-900 underline underline-offset-2">
+                CSV to LaTeX booktabs converter
+              </Link>
+              , then follow{" "}
+              <Link href="/guides/export-excel-csv-tables-to-latex-booktabs-overleaf" className="font-semibold text-slate-900 underline underline-offset-2">
+                how to convert Excel and Google Sheets tables to LaTeX booktabs for Overleaf
+              </Link>
+              . For a long derivation copied out of a chat, see{" "}
+              <Link href="/guides/batch-export-ai-research-chats-to-latex-manuscript" className="font-semibold text-slate-900 underline underline-offset-2">
+                how to turn long AI research conversations into clean LaTeX sections
+              </Link>
+              .
+            </p>
           </div>
           <Link
             href="/guides"

@@ -10,7 +10,7 @@ const BIBTEX_GUIDES_V1: GuidePage[] = [
     metaDescription:
       "Verify every BibTeX reference against Crossref and OpenAlex retraction records in your browser before submitting to IEEE Transactions or conferences.",
     directAnswer:
-      "To check if any BibTeX reference is retracted before IEEE submission, resolve each entry's DOI against the OpenAlex (is_retracted flag) and Crossref (updated-by retraction notices) APIs. You can paste your entire .bib file into the free CiteFlow BibTeX Retraction Auditor for an instant browser-local audit, or install the CiteGuard extension to flag retracted papers automatically inside Overleaf and IEEE Xplore.",
+      "To check if any BibTeX reference is retracted before IEEE submission, resolve each entry's DOI against the OpenAlex (is_retracted flag) and Crossref (updated-by retraction notices) APIs. You can paste your entire .bib file into the free CiteFlow BibTeX Retraction Auditor for an instant browser-local audit, or install the CiteGuard extension to flag retracted papers automatically inside Overleaf and IEEE Xplore. If the same IEEE submission includes tables copied from Excel or Google Sheets, convert them with the [CSV to LaTeX booktabs converter](/tools/csv-to-latex-booktabs).",
     readTime: "4 min read",
     updatedAt: "2026-12-26",
     steps: [

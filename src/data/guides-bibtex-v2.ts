@@ -105,7 +105,7 @@ export const BIBTEX_GUIDES_V2: GuidePage[] = [
     "title": "How to Find and Remove Retracted References in an Overleaf Project Before Peer Review",
     "shortTitle": "Remove Retracted References in Overleaf",
     "metaDescription": "Audit every .bib file in your Overleaf project for retracted papers before journal submission without uploading your unpublished manuscript to third-party servers.",
-    "directAnswer": "To find retracted references in Overleaf before peer review, open your project's .bib file, copy its contents into a browser-local Crossref + OpenAlex retraction checker (or run CiteGuard directly on the Overleaf tab), and inspect every entry flagged with is_retracted: true or a Crossref Retraction update-to notice. Replace or remove cited retracted works and re-verify your prose claims before exporting the submission PDF.",
+    "directAnswer": "To find retracted references in Overleaf before peer review, open your project's .bib file, copy its contents into a browser-local Crossref + OpenAlex retraction checker (or run CiteGuard directly on the Overleaf tab), and inspect every entry flagged with is_retracted: true or a Crossref Retraction update-to notice. Replace or remove cited retracted works and re-verify your prose claims before exporting the submission PDF. If that Overleaf project also contains tables exported from Excel or Google Sheets, see [how to convert Excel and Google Sheets tables to LaTeX booktabs for Overleaf](/guides/export-excel-csv-tables-to-latex-booktabs-overleaf).",
     "readTime": "4 min read",
     "updatedAt": "2026-12-26",
     "steps": [

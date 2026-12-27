@@ -108,6 +108,30 @@ export default function AiLatexCleanerPage() {
           Overleaf <span className="font-mono">.tex</span>, and Obsidian{" "}
           <span className="font-mono">.md</span>.
         </p>
+        <p className="mt-3 text-base leading-7 text-slate-600">
+          When the chat is a long multi-step derivation,{" "}
+          <Link
+            href="/guides/batch-export-ai-research-chats-to-latex-manuscript"
+            className="font-semibold text-tex-700 underline decoration-tex-700/30 underline-offset-2 hover:decoration-tex-700"
+          >
+            turn the long AI research conversation into clean LaTeX sections
+          </Link>
+          . If the comparison table lives in Excel or Google Sheets instead, use the{" "}
+          <Link
+            href="/tools/csv-to-latex-booktabs"
+            className="font-semibold text-tex-700 underline decoration-tex-700/30 underline-offset-2 hover:decoration-tex-700"
+          >
+            CSV to LaTeX booktabs converter
+          </Link>{" "}
+          and the walkthrough for{" "}
+          <Link
+            href="/guides/export-excel-csv-tables-to-latex-booktabs-overleaf"
+            className="font-semibold text-tex-700 underline decoration-tex-700/30 underline-offset-2 hover:decoration-tex-700"
+          >
+            converting Excel and CSV tables to LaTeX booktabs for Overleaf
+          </Link>
+          .
+        </p>
       </div>
 
       <div className="mt-8">

@@ -114,6 +114,23 @@ export default function ArxivBibtexUpgraderPage() {
           editions with official DOIs and export clean{" "}
           <span className="font-mono text-sm text-slate-800">upgraded.bib</span>—zero backend.
         </p>
+        <p className="mt-3 text-base leading-7 text-slate-600">
+          After the bibliography is upgraded, result tables copied from Excel or Google Sheets can go through the{" "}
+          <Link
+            href="/tools/csv-to-latex-booktabs"
+            className="font-semibold text-cite-700 underline decoration-cite-700/30 underline-offset-2 hover:decoration-cite-700"
+          >
+            CSV to LaTeX booktabs converter
+          </Link>
+          . The steps are in{" "}
+          <Link
+            href="/guides/export-excel-csv-tables-to-latex-booktabs-overleaf"
+            className="font-semibold text-cite-700 underline decoration-cite-700/30 underline-offset-2 hover:decoration-cite-700"
+          >
+            converting Excel and Google Sheets tables to LaTeX booktabs for Overleaf
+          </Link>
+          .
+        </p>
       </div>
 
       <div className="mt-8">

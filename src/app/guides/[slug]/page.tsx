@@ -20,7 +20,7 @@ const CUSTOM_COMPARISON_SLUGS = new Set([
   "batch-export-ai-research-chats-to-latex-manuscript",
 ]);
 
-const GUIDE_LINK = /\[([^\]]+)\]\((\/guides\/[a-z0-9-]+)\)/g;
+const GUIDE_LINK = /\[([^\]]+)\]\((\/(?:guides|tools)\/[a-z0-9-]+)\)/g;
 
 function plainGuideText(text: string): string {
   return text.replace(GUIDE_LINK, "$1");

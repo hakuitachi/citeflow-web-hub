@@ -115,6 +115,16 @@ export default function BibtexAuditorPage() {
           </Link>{" "}
           before you rely on those entries.
         </p>
+        <p className="mt-3 text-base leading-7 text-slate-600">
+          If the same submission also has benchmark tables pasted from Excel or Google Sheets, convert them with the{" "}
+          <Link
+            href="/tools/csv-to-latex-booktabs"
+            className="font-semibold text-cite-700 underline decoration-cite-700/30 underline-offset-2 hover:decoration-cite-700"
+          >
+            CSV to LaTeX booktabs converter
+          </Link>{" "}
+          before you compile.
+        </p>
       </div>
 
       <div className="mt-8">
