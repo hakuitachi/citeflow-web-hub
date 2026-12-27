@@ -16,6 +16,9 @@ interface ResultHandoffCardProps {
   paidLinks: HandoffLink[];
   paidDescription: string;
   accent: "tex" | "cite";
+  workflowLabel?: string;
+  workflowTitle?: string;
+  workflowLinkLabel?: string;
 }
 
 const ACCENTS = {
@@ -60,6 +63,9 @@ export function ResultHandoffCard({
   paidLinks,
   paidDescription,
   accent,
+  workflowLabel = "Editor workflow",
+  workflowTitle = "Batch-process your whole project in VS Code / Cursor",
+  workflowLinkLabel,
 }: ResultHandoffCardProps) {
   const a = ACCENTS[accent];
   return (
@@ -88,12 +94,12 @@ export function ResultHandoffCard({
           <div className="flex items-center gap-2">
             <StepBadge n={2} className={a.step} />
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Editor workflow
+              {workflowLabel}
             </span>
           </div>
           <h3 className="mt-2.5 flex items-start gap-2 text-base font-bold tracking-tight text-slate-900">
             <Layers className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
-            Batch-process your whole project in VS Code / Cursor
+            {workflowTitle}
           </h3>
           <p className="mt-1.5 text-sm leading-6 text-slate-600">{editorDescription}</p>
           <div className="mt-auto pt-4">
@@ -103,7 +109,7 @@ export function ResultHandoffCard({
               rel="noopener noreferrer"
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl border bg-white px-4 py-2.5 text-sm font-semibold transition ${a.secondaryBtn}`}
             >
-              {editorName} on Open VSX
+              {workflowLinkLabel ?? (editorName + " on Open VSX")}
               <ArrowRight className="h-4 w-4" />
             </a>
           </div>

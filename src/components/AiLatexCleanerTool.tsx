@@ -22,6 +22,30 @@ import {
 } from "@/lib/latex-cleaner";
 import { EXTENSIONS } from "@/config/site";
 import { ProUpgradeButton } from "@/components/ProUpgradeModal";
+import { ResultHandoffCard } from "@/components/ResultHandoffCard";
+
+function cleanerSummary(cleanLatex: string, stripCitations: boolean, booktabsTables: boolean): string {
+  const displayEquations = (cleanLatex.match(/\\begin\{equation\}/g) || []).length;
+  const withoutDisplay = cleanLatex.replace(/\\begin\{equation\}[\s\S]*?\\end\{equation\}/g, "");
+  const inlineEquations = (withoutDisplay.match(/\$[^\$\n]+\$/g) || []).length;
+  const tables = (cleanLatex.match(/\\begin\{tabular\}/g) || []).length;
+  const lines = cleanLatex.split("\n").length;
+  const chars = cleanLatex.length;
+  const plural = (n: number, one: string, many: string) => n + " " + (n === 1 ? one : many);
+  const modes = [
+    stripCitations ? "citation markers stripped" : "citation markers kept",
+    booktabsTables ? "booktabs tables" : "standard tables",
+  ].join(", ");
+  return (
+    "Cleaned AI export: " +
+    plural(displayEquations, "display equation", "display equations") + ", " +
+    plural(inlineEquations, "inline equation", "inline equations") + ", " +
+    plural(tables, "table", "tables") +
+    " (" + modes + ") · " +
+    chars.toLocaleString("en-US") + " characters, " +
+    plural(lines, "line", "lines") + "."
+  );
+}
 
 type OutputTab = "preview" | "latex" | "obsidian" | "word";
 
@@ -315,6 +339,32 @@ export function AiLatexCleanerTool() {
           </div>
         </div>
       </div>
+
+      {/* Result handoff: summary + TeXClip browser workflow + bundle / Pro */}
+      {input.trim() && cleanLatex && (
+        <ResultHandoffCard
+          accent="tex"
+          summary={cleanerSummary(cleanLatex, stripCitations, booktabsTables)}
+          workflowLabel="Browser workflow"
+          workflowTitle="Export AI math in one click inside ChatGPT, Claude & Gemini"
+          workflowLinkLabel="TeXClip on GitHub"
+          editorHref="https://github.com/hakuitachi/texclip?utm_source=citeflow&utm_medium=tool_result"
+          editorName="TeXClip"
+          editorDescription="TeXClip adds an export toolbar inside the AI chat itself, so a whole ChatGPT, Claude, or Gemini thread becomes clean LaTeX or Word without copy-pasting each answer."
+          paidDescription="TeXClip Pro exports full AI conversations to Word and LaTeX. The $59 bundle adds the rest of the academic publishing toolkit in one purchase."
+          paidLinks={[
+            {
+              href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",
+              label: "Complete Bundle — $59",
+              primary: true,
+            },
+            {
+              href: "https://www.creem.io/payment/prod_2qJAYnWdqCOfSoBs7Z5G8l?utm_source=citeflow&utm_medium=tool_result",
+              label: "TeXClip Pro — $15 Lifetime",
+            },
+          ]}
+        />
+      )}
 
       {/* TeXClip Extension CTA */}
       <div className="rounded-2xl border border-tex-600/25 bg-tex-50 p-6 sm:p-7">

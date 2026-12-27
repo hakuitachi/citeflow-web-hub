@@ -21,6 +21,7 @@ import {
   type ArxivUpgradeResult,
 } from "@/lib/arxiv-upgrader";
 import { EXTENSIONS } from "@/config/site";
+import { ResultHandoffCard } from "@/components/ResultHandoffCard";
 
 export function ArxivUpgraderTool() {
   const [input, setInput] = useState(SAMPLE_ARXIV_IDS);
@@ -308,6 +309,39 @@ export function ArxivUpgraderTool() {
             <code>{combinedBibtex}</code>
           </pre>
         </div>
+      )}
+
+      {/* Result handoff: summary + VS Code/Cursor batch workflow + bundle / Pro */}
+      {results.length > 0 && !running && (
+        <ResultHandoffCard
+          accent="cite"
+          summary={(() => {
+            const incomplete = results.filter((r) => r.status === "not-found").length;
+            const plural = (n: number, one: string, many: string) => n + " " + (n === 1 ? one : many);
+            const extra = incomplete ? ", " + plural(incomplete, "lookup incomplete", "lookups incomplete") : "";
+            return (
+              "Processed " + plural(results.length, "entry", "entries") + ": " +
+              upgradedCount + " upgraded to a peer-reviewed venue, " +
+              preprintCount + " still " + (preprintCount === 1 ? "preprint" : "preprints") +
+              extra + "."
+            );
+          })()}
+          editorHref="https://open-vsx.org/extension/draftledger/citecheck-bibtex?utm_source=citeflow&utm_medium=tool_result"
+          editorName="CiteCheck for BibTeX"
+          editorDescription="Upgrade arXiv preprints and check retractions across every .bib file in your workspace, and review the findings next to your manuscript."
+          paidDescription="CiteGuard Pro upgrades arXiv citations and flags retractions inside Google Scholar, arXiv, IEEE Xplore, and Overleaf. The $59 bundle covers the full publishing workflow."
+          paidLinks={[
+            {
+              href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",
+              label: "Complete Bundle — $59",
+              primary: true,
+            },
+            {
+              href: "https://www.creem.io/payment/prod_iJaDsaIoPeL5HyQDk4lAn?utm_source=citeflow&utm_medium=tool_result",
+              label: "CiteGuard Pro — $15 Lifetime",
+            },
+          ]}
+        />
       )}
 
       {/* Conversion CTA Card: CiteGuard Pro */}
