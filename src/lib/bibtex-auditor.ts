@@ -288,6 +288,81 @@ function formatBibEntry(entryType: string, citeKey: string, fields: Record<strin
   return `@${entryType}{${citeKey},\n${lines.join(",\n")}\n}`;
 }
 
+
+function normalizeTitleTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[{}]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+}
+
+function titleJaccard(a: string, b: string): number {
+  const tokA = new Set(normalizeTitleTokens(a));
+  const tokB = new Set(normalizeTitleTokens(b));
+  if (tokA.size === 0 || tokB.size === 0) return 0;
+  let inter = 0;
+  for (const t of tokA) if (tokB.has(t)) inter++;
+  const union = tokA.size + tokB.size - inter;
+  return union === 0 ? 0 : inter / union;
+}
+
+function firstAuthorSurname(authorField?: string): string {
+  const first = (authorField || "").split(/\s+and\s+/i)[0]?.replace(/[{}]/g, "").trim() || "";
+  if (!first) return "";
+  if (first.includes(",")) return first.split(",")[0].trim().toLowerCase();
+  const parts = first.split(/\s+/);
+  return (parts[parts.length - 1] || "").toLowerCase();
+}
+
+function openAlexAuthors(work: any): string[] {
+  if (!Array.isArray(work?.authorships)) return [];
+  return work.authorships
+    .map((a: any) => String(a?.author?.display_name || ""))
+    .filter(Boolean);
+}
+
+function pickSameWork(results: any[], title: string, authorField?: string): any | null {
+  const surname = firstAuthorSurname(authorField);
+  const cleanTitle = title.replace(/[{}]/g, "").trim();
+  const ranked = results
+    .map((work) => {
+      const candidateTitle = String(work?.title || work?.display_name || "");
+      const sim = cleanTitle ? titleJaccard(cleanTitle, candidateTitle) : 1;
+      const authors = openAlexAuthors(work);
+      const authorOk =
+        !surname ||
+        (authors.length > 0 && authors.some((a) => a.toLowerCase().includes(surname)));
+      return { work, sim, authorOk };
+    })
+    .filter((row) => row.authorOk && (cleanTitle ? row.sim >= 0.85 : true))
+    .sort((a, b) => b.sim - a.sim);
+  return ranked[0]?.work || null;
+}
+
+function isRepositorySource(name?: string, type?: string): boolean {
+  if ((type || "").toLowerCase() === "repository") return true;
+  return Boolean(
+    name &&
+      /arxiv|biorxiv|medrxiv|ssrn|zenodo|research square|research archive|repository|citeseer|preprint/i.test(name)
+  );
+}
+
+function publishedVenueFromOpenAlex(work: any): string | undefined {
+  if (!work) return undefined;
+  const locs = [work.primary_location, ...(Array.isArray(work.locations) ? work.locations : [])].filter(Boolean);
+  for (const loc of locs) {
+    const name = loc?.source?.display_name ? String(loc.source.display_name) : "";
+    const type = loc?.source?.type ? String(loc.source.type) : "";
+    if (!name || !loc?.is_published) continue;
+    if (isRepositorySource(name, type)) continue;
+    if (type && !/journal|conference/i.test(type)) continue;
+    return name;
+  }
+  return undefined;
+}
+
 async function fetchJsonWithTimeout(url: string, timeoutMs = 8000): Promise<any | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -343,22 +418,30 @@ export async function auditSingleEntry(entry: ParsedBibEntry, index: number): Pr
     crossrefWork = cr?.message || null;
     openAlexWork = oa?.id ? oa : null;
   } else if (inputArxiv) {
-    // Search OpenAlex by arXiv ID or title to see if a published version exists
-    const cleanTitle = inputTitle.replace(/[{}]/g, "");
-    const searchQuery = cleanTitle.startsWith("arXiv:") ? inputArxiv : cleanTitle;
-    const oaList = await fetchJsonWithTimeout(
-      `https://api.openalex.org/works?search=${encodeURIComponent(searchQuery)}&per-page=3`
+    // Prefer the arXiv DOI record so a title search cannot attach a different paper.
+    const baseId = inputArxiv.replace(/v\d+$/i, "");
+    const direct = await fetchJsonWithTimeout(
+      `https://api.openalex.org/works/https://doi.org/10.48550/arXiv.${encodeURIComponent(baseId)}`
     );
-    const results: any[] = oaList?.results || [];
-    openAlexWork =
-      results.find((w) => w.doi && !String(w.doi).toLowerCase().includes("arxiv")) ||
-      results[0] ||
-      null;
+    if (direct?.id) {
+      openAlexWork = direct;
+    } else {
+      const cleanTitle = inputTitle.replace(/[{}]/g, "");
+      const searchQuery = cleanTitle.startsWith("arXiv:") ? inputArxiv : cleanTitle;
+      const oaList = await fetchJsonWithTimeout(
+        `https://api.openalex.org/works?search=${encodeURIComponent(searchQuery)}&per-page=5`
+      );
+      const results: any[] = oaList?.results || [];
+      openAlexWork = cleanTitle.startsWith("arXiv:")
+        ? null
+        : pickSameWork(results, cleanTitle, entry.fields.author);
+    }
   } else if (inputTitle && !inputTitle.startsWith("DOI Lookup:")) {
     const oaList = await fetchJsonWithTimeout(
-      `https://api.openalex.org/works?search=${encodeURIComponent(inputTitle.replace(/[{}]/g, ""))}&per-page=1`
+      `https://api.openalex.org/works?search=${encodeURIComponent(inputTitle.replace(/[{}]/g, ""))}&per-page=5`
     );
-    openAlexWork = oaList?.results?.[0] || null;
+    const results: any[] = oaList?.results || [];
+    openAlexWork = pickSameWork(results, inputTitle, entry.fields.author);
   }
 
   const source: AuditResult["source"] =
@@ -397,9 +480,11 @@ export async function auditSingleEntry(entry: ParsedBibEntry, index: number): Pr
   const canonicalDoiRaw: string | undefined =
     crossrefWork?.DOI || openAlexWork?.doi || inputDoi;
   const canonicalDoi = normalizeDoi(canonicalDoiRaw);
-  const canonicalVenue: string | undefined =
-    crossrefWork?.["container-title"]?.[0] ||
-    openAlexWork?.primary_location?.source?.display_name ||
+  const crossrefVenue: string | undefined = crossrefWork?.["container-title"]?.[0] || undefined;
+  const openAlexVenue = publishedVenueFromOpenAlex(openAlexWork);
+  let canonicalVenue: string | undefined =
+    (crossrefVenue && !isRepositorySource(crossrefVenue, crossrefWork?.type) ? crossrefVenue : undefined) ||
+    openAlexVenue ||
     undefined;
   const canonicalYear: string | undefined =
     String(
@@ -496,12 +581,12 @@ export async function auditSingleEntry(entry: ParsedBibEntry, index: number): Pr
 
   // Case 4: arXiv preprint upgraded to published journal/conference venue
   if (inputArxiv && canonicalVenue && !canonicalVenue.toLowerCase().includes("arxiv")) {
-    nextType = canonicalVenue.toLowerCase().includes("proceedings") ||
-      canonicalVenue.toLowerCase().includes("conference") ||
-      canonicalVenue.toLowerCase().includes("neurips") ||
-      canonicalVenue.toLowerCase().includes("cvpr")
+    nextType = /(proceedings|conference|neurips|neural information processing|cvpr|iccv|eccv|iclr|icml|acl|emnlp|naacl)/i.test(canonicalVenue)
       ? "inproceedings"
       : "article";
+    if (/^neural information processing systems$/i.test(canonicalVenue.trim())) {
+      canonicalVenue = "Advances in Neural Information Processing Systems (NeurIPS)";
+    }
     if (canonicalTitle) nextFields.title = protectBibTeXTitle(canonicalTitle).fixed;
     if (canonicalAuthors && !nextFields.author) nextFields.author = canonicalAuthors;
     if (nextType === "inproceedings") nextFields.booktitle = canonicalVenue;

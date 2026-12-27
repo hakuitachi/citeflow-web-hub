@@ -173,6 +173,27 @@ export function parseArxivBatchInput(input: string): ParsedArxivInput[] {
   return items;
 }
 
+
+function isRepositorySource(name?: string, type?: string): boolean {
+  if ((type || "").toLowerCase() === "repository") return true;
+  return Boolean(
+    name &&
+      /arxiv|biorxiv|medrxiv|ssrn|zenodo|research square|research archive|repository|citeseer|preprint/i.test(name)
+  );
+}
+
+function crossrefAuthorsMatch(item: CrossrefItem, authors: string): boolean {
+  const first = authors.split(/\s+and\s+/i)[0]?.trim() || "";
+  if (!first) return true;
+  const surname = (first.includes(",") ? first.split(",")[0] : first.split(/\s+/).pop() || "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+  if (!surname) return true;
+  const list = item.author || [];
+  if (list.length === 0) return false;
+  return list.some((a) => `${a.family || ""} ${a.given || ""}`.toLowerCase().includes(surname));
+}
+
 function normalizeVenueName(raw: string): string {
   const lower = raw.trim().toLowerCase();
   if (lower === "neural information processing systems") {
@@ -345,7 +366,8 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
         (l) =>
           l.is_published &&
           l.source?.display_name &&
-          !/arxiv|biorxiv|medrxiv|zenodo|ssrn/i.test(l.source.display_name)
+          !isRepositorySource(l.source.display_name, l.source.type) &&
+          (!l.source.type || /journal|conference/i.test(l.source.type))
       );
       if (pubLoc?.source?.display_name) {
         publishedVenue = normalizeVenueName(pubLoc.source.display_name);
@@ -385,8 +407,9 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
           if (!itTitle || !container) return false;
           if (doi.toLowerCase().startsWith("10.48550/")) return false;
           if (it.type === "posted-content") return false;
-          if (/arxiv|biorxiv|medrxiv|ssrn|research square/i.test(container)) return false;
-          return titleSimilarity(title, itTitle) >= 0.85;
+          if (/arxiv|biorxiv|medrxiv|ssrn|research square|research archive|repository/i.test(container)) return false;
+          if (titleSimilarity(title, itTitle) < 0.85) return false;
+          return crossrefAuthorsMatch(it, authors);
         });
 
         if (match) {
