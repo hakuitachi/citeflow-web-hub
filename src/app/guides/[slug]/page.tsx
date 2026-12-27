@@ -194,6 +194,20 @@ export default async function GuideDetailPage({
         </h1>
       </header>
 
+      {guide.slug === "export-excel-csv-tables-to-latex-booktabs-overleaf" ? (
+        <figure className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <img
+            src="/demo/csv-booktabs-demo.gif"
+            alt="Animated demo of the CiteFlow CSV to LaTeX booktabs tool: a CSV table is pasted, converted, and exported as booktabs LaTeX."
+            width={1600}
+            height={1000}
+            loading="lazy"
+            decoding="async"
+            className="h-auto w-full max-w-full"
+          />
+        </figure>
+      ) : null}
+
       {/* Direct AEO Answer Box */}
       <section
         aria-label="Direct answer"
