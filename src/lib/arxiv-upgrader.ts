@@ -1,3 +1,4 @@
+import { lookupDataCiteArxivMetadata, lookupPublishedVersion, publishedDoiOrUndefined } from "./published-lookup";
 export type UpgradeStatus = "upgraded" | "preprint" | "not-found";
 
 export interface ParsedArxivInput {
@@ -17,7 +18,7 @@ export interface ArxivUpgradeResult {
   baseArxivId: string;
   citeKey: string;
   status: UpgradeStatus;
-  source: "OpenAlex" | "Crossref" | "Crossref + OpenAlex" | "arXiv";
+  source: "OpenAlex" | "Crossref" | "Crossref + OpenAlex" | "INSPIRE" | "INSPIRE + OpenAlex" | "arXiv";
   title: string;
   authors: string;
   preprintYear: string;
@@ -184,14 +185,17 @@ function isRepositorySource(name?: string, type?: string): boolean {
 
 function crossrefAuthorsMatch(item: CrossrefItem, authors: string): boolean {
   const first = authors.split(/\s+and\s+/i)[0]?.trim() || "";
-  if (!first) return true;
+  if (!first) return false;
   const surname = (first.includes(",") ? first.split(",")[0] : first.split(/\s+/).pop() || "")
     .toLowerCase()
     .replace(/[^a-z]/g, "");
-  if (!surname) return true;
+  if (!surname) return false;
   const list = item.author || [];
   if (list.length === 0) return false;
-  return list.some((a) => `${a.family || ""} ${a.given || ""}`.toLowerCase().includes(surname));
+  const candidateAuthor = list[0];
+  const candidate = `${candidateAuthor?.family || ""}`.toLowerCase().replace(/[^a-z]/g, "");
+  if (candidate) return candidate === surname;
+  return false;
 }
 
 function normalizeVenueName(raw: string): string {
@@ -341,6 +345,7 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
   let publishedType: string | undefined;
   let usedOpenAlex = false;
   let usedCrossref = false;
+  let publishedSource: "Crossref" | "INSPIRE" | undefined;
 
   // Stage 1: OpenAlex direct lookup by arXiv DOI
   try {
@@ -388,7 +393,8 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
     // Ignore transient network errors and continue to Crossref
   }
 
-  // Stage 2: Crossref bibliographic lookup (finds official publisher DOI + pages, e.g. IEEE/CVPR/ACM/Springer)
+  // Stage 2: Crossref title + first-author lookup.
+  // Also runs when OpenAlex is unavailable (including HTTP 429) if the title and author are known.
   if (title && !title.startsWith("arXiv:")) {
     try {
       const firstAuthor = authors.split(/\s+and\s+/i)[0] || "";
@@ -433,6 +439,34 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
     }
   }
 
+  if (!publishedVenue || !publishedDoiOrUndefined(publishedDoi)) {
+    if (title.startsWith("arXiv:") || !authors) {
+      const meta = await lookupDataCiteArxivMetadata(baseId);
+      if (meta?.title && title.startsWith("arXiv:")) title = meta.title;
+      if (meta?.authors && !authors) authors = meta.authors;
+      if (meta?.year && !item.originalYear) preprintYear = meta.year;
+    }
+    const match = await lookupPublishedVersion({
+      arxivId: baseId,
+      title,
+      authors,
+      year: item.originalYear || preprintYear,
+    });
+    if (match) {
+      usedCrossref = true;
+      publishedSource = match.source;
+      if (!publishedVenue) {
+        publishedVenue = normalizeVenueName(match.venue);
+        publishedType = match.type;
+        if (match.year) publishedYear = match.year;
+        if (match.volume) publishedVolume = match.volume;
+        if (match.pages) publishedPages = match.pages;
+      }
+      if (match.doi) publishedDoi = match.doi;
+    }
+  }
+  publishedDoi = publishedDoiOrUndefined(publishedDoi);
+
   const citeKey =
     item.originalCiteKey ||
     buildCiteKey(authors, publishedYear || preprintYear, title, baseId);
@@ -441,12 +475,16 @@ export async function upgradeSingleArxiv(item: ParsedArxivInput): Promise<ArxivU
     const entryType: "inproceedings" | "article" = isConferenceVenue(publishedVenue, publishedType)
       ? "inproceedings"
       : "article";
-    const source =
-      usedCrossref && usedOpenAlex
-        ? "Crossref + OpenAlex"
-        : usedCrossref
-          ? "Crossref"
-          : "OpenAlex";
+    const source: ArxivUpgradeResult["source"] =
+      publishedSource && usedOpenAlex
+        ? `${publishedSource} + OpenAlex`
+        : publishedSource
+          ? publishedSource
+          : usedCrossref && usedOpenAlex
+            ? "Crossref + OpenAlex"
+            : usedCrossref
+              ? "Crossref"
+              : "OpenAlex";
 
     const upgradedBibtex = formatBibTeX({
       entryType,

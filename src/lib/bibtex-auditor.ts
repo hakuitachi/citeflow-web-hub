@@ -1,3 +1,4 @@
+import { isArxivDoi, lookupPublishedVersion, publishedDoiOrUndefined } from "./published-lookup";
 export type AuditStatus =
   | "verified"
   | "retracted"
@@ -453,8 +454,12 @@ export async function auditSingleEntry(entry: ParsedBibEntry, index: number): Pr
           ? "OpenAlex"
           : "Local Parser";
 
+  // An arXiv DOI is registered with DataCite, so Crossref 404 plus an OpenAlex
+  // failure (including HTTP 429) is not evidence of a hallucinated DOI.
+  const inputIsArxivDoi = Boolean(inputDoi && isArxivDoi(inputDoi));
+
   // Case 1: DOI was provided, but NEITHER Crossref NOR OpenAlex found it -> Hallucinated / Invalid DOI
-  if (inputDoi && !crossrefWork && !openAlexWork) {
+  if (inputDoi && !inputIsArxivDoi && !crossrefWork && !openAlexWork) {
     issues.unshift({
       code: "DOI_NOT_FOUND",
       severity: "error",
@@ -479,14 +484,14 @@ export async function auditSingleEntry(entry: ParsedBibEntry, index: number): Pr
     crossrefWork?.title?.[0] || openAlexWork?.title || undefined;
   const canonicalDoiRaw: string | undefined =
     crossrefWork?.DOI || openAlexWork?.doi || inputDoi;
-  const canonicalDoi = normalizeDoi(canonicalDoiRaw);
+  let canonicalDoi = normalizeDoi(canonicalDoiRaw);
   const crossrefVenue: string | undefined = crossrefWork?.["container-title"]?.[0] || undefined;
   const openAlexVenue = publishedVenueFromOpenAlex(openAlexWork);
   let canonicalVenue: string | undefined =
     (crossrefVenue && !isRepositorySource(crossrefVenue, crossrefWork?.type) ? crossrefVenue : undefined) ||
     openAlexVenue ||
     undefined;
-  const canonicalYear: string | undefined =
+  let canonicalYear: string | undefined =
     String(
       crossrefWork?.published?.["date-parts"]?.[0]?.[0] ||
         crossrefWork?.issued?.["date-parts"]?.[0]?.[0] ||
@@ -579,6 +584,39 @@ export async function auditSingleEntry(entry: ParsedBibEntry, index: number): Pr
     }
   }
 
+  // Crossref title+author fallback. Used when OpenAlex has no published venue,
+  // including when OpenAlex search or DOI lookup returns 429.
+  let publishedMatchDoi: string | undefined;
+  let publishedMatchYear: string | undefined;
+  if (inputArxiv && (!canonicalVenue || canonicalVenue.toLowerCase().includes("arxiv"))) {
+    const lookupTitle = (!inputTitle.startsWith("arXiv:") && !inputTitle.startsWith("DOI Lookup:") ? inputTitle : canonicalTitle) || "";
+    const lookupAuthor = entry.fields.author || canonicalAuthors || "";
+    const match = await lookupPublishedVersion({
+      arxivId: inputArxiv,
+      title: lookupTitle,
+      authors: lookupAuthor,
+      year: inputYear || canonicalYear,
+    });
+    if (match) {
+      canonicalVenue = match.venue;
+      publishedMatchDoi = match.doi;
+      publishedMatchYear = match.year;
+      if (match.year) canonicalYear = match.year;
+      if (match.type === "proceedings-article") nextType = "inproceedings";
+    }
+  } else if (inputArxiv && canonicalVenue && !canonicalVenue.toLowerCase().includes("arxiv")) {
+    const lookupTitle = (!inputTitle.startsWith("arXiv:") && !inputTitle.startsWith("DOI Lookup:") ? inputTitle : canonicalTitle) || "";
+    const lookupAuthor = entry.fields.author || canonicalAuthors || "";
+    const match = await lookupPublishedVersion({
+      arxivId: inputArxiv,
+      title: lookupTitle,
+      authors: lookupAuthor,
+      year: inputYear,
+    });
+    if (match?.doi) publishedMatchDoi = match.doi;
+    if (match?.year && !publishedMatchYear) publishedMatchYear = match.year;
+  }
+
   // Case 4: arXiv preprint upgraded to published journal/conference venue
   if (inputArxiv && canonicalVenue && !canonicalVenue.toLowerCase().includes("arxiv")) {
     nextType = /(proceedings|conference|neurips|neural information processing|cvpr|iccv|eccv|iclr|icml|acl|emnlp|naacl)/i.test(canonicalVenue)
@@ -591,8 +629,17 @@ export async function auditSingleEntry(entry: ParsedBibEntry, index: number): Pr
     if (canonicalAuthors && !nextFields.author) nextFields.author = canonicalAuthors;
     if (nextType === "inproceedings") nextFields.booktitle = canonicalVenue;
     else nextFields.journal = canonicalVenue;
-    if (canonicalYear) nextFields.year = canonicalYear;
-    if (canonicalDoi) nextFields.doi = canonicalDoi;
+    if (publishedMatchYear) nextFields.year = publishedMatchYear;
+    else if (canonicalYear) nextFields.year = canonicalYear;
+    const publishedDoi = publishedDoiOrUndefined(publishedMatchDoi) || publishedDoiOrUndefined(canonicalDoi);
+    if (publishedDoi) {
+      nextFields.doi = publishedDoi;
+      canonicalDoi = publishedDoi;
+    } else {
+      delete nextFields.doi;
+      canonicalDoi = undefined;
+      if (inputArxiv && !nextFields.eprint) nextFields.eprint = inputArxiv.replace(/v\d+$/i, "");
+    }
 
     issues.unshift({
       code: "ARXIV_PUBLISHED",
