@@ -286,6 +286,72 @@ export default async function GuideDetailPage({
         </div>
       </section>
 
+      {/* Free tool vs Pro comparison: IEEE retracted-BibTeX guide only */}
+      {guide.slug === "check-bibtex-retracted-before-ieee-submission" && (
+        <section
+          aria-labelledby="free-vs-pro-heading"
+          className="mt-10 rounded-2xl border border-cite-600/25 bg-cite-50/40 p-6"
+        >
+          <h2 id="free-vs-pro-heading" className="text-xl font-bold tracking-tight text-slate-900">
+            Free web auditor or CiteGuard Pro: which one fits this submission?
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            Use the{" "}
+            <Link
+              href="/tools/bibtex-retraction-auditor"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              free BibTeX Retraction Auditor
+            </Link>{" "}
+            when you have one <span className="font-mono">references.bib</span> or DOI list to check
+            before this IEEE submission. You paste it in, review the flags, and download the cleaned
+            file. No install or license is needed for that manual pass.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            The CiteGuard extension is the better fit when you would rather check references where
+            you already work: it audits your Overleaf bibliography tab and Google Scholar results in
+            one click, without exporting files. Its free tier covers a{" "}
+            {EXTENSIONS.citeguard.freeTier.replace(/^Free /, "")}.
+            CiteGuard Pro ({EXTENSIONS.citeguard.proLifetimePrice} lifetime or{" "}
+            {EXTENSIONS.citeguard.proAnnualPrice}) adds:
+          </p>
+          <ul className="mt-3 space-y-1.5 text-sm leading-6 text-slate-700">
+            {EXTENSIONS.citeguard.proFeatures.map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-cite-700" />
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            If you audit several Overleaf projects or co-author bibliographies before each
+            submission round, compare both plans on the{" "}
+            <Link href="/#pricing" className="font-medium text-slate-900 underline underline-offset-2">
+              CiteFlow pricing section
+            </Link>
+            , or go straight to{" "}
+            <a
+              href={EXTENSIONS.citeguard.creemLifetimeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              CiteGuard Pro lifetime on Creem ({EXTENSIONS.citeguard.proLifetimePrice})
+            </a>{" "}
+            or{" "}
+            <a
+              href={EXTENSIONS.citeguard.creemAnnualUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              the annual plan on Creem ({EXTENSIONS.citeguard.proAnnualPrice})
+            </a>
+            .
+          </p>
+        </section>
+      )}
+
       {/* FAQs */}
       <section className="mt-10">
         <h2 className="text-xl font-bold tracking-tight text-slate-900">
