@@ -426,7 +426,7 @@ export function CsvToLatexTool() {
           editorHref="https://open-vsx.org/extension/draftledger/booktabs-studio?utm_source=citeflow&utm_medium=tool_result"
           editorName="Booktabs Studio"
           editorDescription="Apply the same booktabs rules, siunitx alignment, and best-value highlighting to every table in a .tex project, without leaving your editor."
-          paidDescription="Booktabs Studio Pro formats tables across a whole manuscript. The $59 bundle adds the rest of the academic publishing toolkit in one purchase."
+          paidDescription="Booktabs Studio Pro formats tables across a whole manuscript. The $59 bundle contains eight downloadable academic templates and workbooks. It does not include Pro extension licenses."
           paidLinks={[
             {
               href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",

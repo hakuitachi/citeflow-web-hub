@@ -351,7 +351,7 @@ export function AiLatexCleanerTool() {
           editorHref="https://github.com/hakuitachi/texclip?utm_source=citeflow&utm_medium=tool_result"
           editorName="TeXClip"
           editorDescription="TeXClip adds an export toolbar inside the AI chat itself, so a whole ChatGPT, Claude, or Gemini thread becomes clean LaTeX or Word without copy-pasting each answer."
-          paidDescription="TeXClip Pro exports full AI conversations to Word and LaTeX. The $59 bundle adds the rest of the academic publishing toolkit in one purchase."
+          paidDescription="TeXClip Pro exports full AI conversations to Word and LaTeX. The $59 bundle contains eight downloadable academic templates and workbooks. It does not include Pro extension licenses."
           paidLinks={[
             {
               href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",

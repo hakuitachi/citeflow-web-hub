@@ -53,7 +53,7 @@ function StepBadge({ n, className }: { n: number; className: string }) {
 
 /**
  * Three-part conversion handoff shown directly under a free tool result:
- * 1) one-line summary of this run, 2) VS Code / Cursor batch workflow, 3) paid bundle / Pro license.
+ * 1) one-line summary of this run, 2) VS Code / Cursor batch workflow, 3) Pro license, with the separate $59 template bundle described accurately.
  */
 export function ResultHandoffCard({
   summary,
@@ -115,16 +115,16 @@ export function ResultHandoffCard({
           </div>
         </div>
 
-        {/* Part 3: paid bundle / single Pro license */}
+        {/* Part 3: Pro license and the separate template bundle */}
         <div className="flex flex-col p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <StepBadge n={3} className={a.step} />
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Pro upgrade
+              Paid options
             </span>
           </div>
           <h3 className="mt-2.5 text-base font-bold tracking-tight text-slate-900">
-            Complete Academic Publishing Bundle ($59) or Single Pro License
+            Single Pro license, or the $59 academic template bundle
           </h3>
           <p className="mt-1.5 text-sm leading-6 text-slate-600">{paidDescription}</p>
           <div className="mt-auto flex flex-col gap-2.5 pt-4 sm:flex-row sm:flex-wrap">

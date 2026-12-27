@@ -329,7 +329,7 @@ export function ArxivUpgraderTool() {
           editorHref="https://open-vsx.org/extension/draftledger/citecheck-bibtex?utm_source=citeflow&utm_medium=tool_result"
           editorName="CiteCheck for BibTeX"
           editorDescription="Upgrade arXiv preprints and check retractions across every .bib file in your workspace, and review the findings next to your manuscript."
-          paidDescription="CiteGuard Pro upgrades arXiv citations and flags retractions inside Google Scholar, arXiv, IEEE Xplore, and Overleaf. The $59 bundle covers the full publishing workflow."
+          paidDescription="CiteGuard Pro upgrades arXiv citations and flags retractions inside Google Scholar, arXiv, IEEE Xplore, and Overleaf. The $59 bundle contains eight downloadable academic templates and workbooks. It does not include Pro extension licenses."
           paidLinks={[
             {
               href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",
