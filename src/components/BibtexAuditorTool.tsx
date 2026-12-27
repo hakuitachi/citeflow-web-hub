@@ -23,6 +23,7 @@ import {
 } from "@/lib/bibtex-auditor";
 import { EXTENSIONS } from "@/config/site";
 import { ProUpgradeButton } from "@/components/ProUpgradeModal";
+import { ResultHandoffCard } from "@/components/ResultHandoffCard";
 
 const STATUS_META: Record<
   AuditStatus,
@@ -328,6 +329,30 @@ export function BibtexAuditorTool() {
               <code>{cleanedBibtex}</code>
             </pre>
           </div>
+
+          {/* Result handoff: summary + VS Code/Cursor batch workflow + bundle / Pro */}
+          <ResultHandoffCard
+            accent="cite"
+            summary={`Audited ${summary.total} ${summary.total === 1 ? "entry" : "entries"}: ${summary.retracted} retracted, ${summary.hallucinated} unverified/404 ${summary.hallucinated === 1 ? "DOI" : "DOIs"}, ${summary.verified} verified clean${[
+              summary.upgraded ? `${summary.upgraded} arXiv → published` : "",
+              summary.formatting ? `${summary.formatting} formatting ${summary.formatting === 1 ? "fix" : "fixes"}` : "",
+            ].filter(Boolean).map((part) => `, ${part}`).join("")}.`}
+            editorHref="https://open-vsx.org/extension/draftledger/citecheck-bibtex?utm_source=citeflow&utm_medium=tool_result"
+            editorName="CiteCheck for BibTeX"
+            editorDescription="Run the same retraction, DOI, and formatting checks across every .bib file in your workspace, and review the findings next to your manuscript."
+            paidDescription="CiteGuard Pro adds one-click citation audits inside Google Scholar, arXiv, IEEE Xplore, and Overleaf. The $59 bundle covers the full publishing workflow."
+            paidLinks={[
+              {
+                href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",
+                label: "Complete Bundle — $59",
+                primary: true,
+              },
+              {
+                href: "https://www.creem.io/payment/prod_iJaDsaIoPeL5HyQDk4lAn?utm_source=citeflow&utm_medium=tool_result",
+                label: "CiteGuard Pro — $15 Lifetime",
+              },
+            ]}
+          />
         </div>
       )}
 

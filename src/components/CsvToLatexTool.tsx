@@ -21,6 +21,13 @@ import {
   type VenuePreset,
 } from "@/lib/csv-to-latex";
 import { EXTENSIONS } from "@/config/site";
+import { ResultHandoffCard } from "@/components/ResultHandoffCard";
+
+const VENUE_LABELS: Record<VenuePreset, string> = {
+  neurips: "NeurIPS",
+  ieee: "IEEE",
+  icml: "ICML / ICLR",
+};
 
 const FORMAT_LABELS = {
   csv: "CSV Detected",
@@ -405,6 +412,34 @@ export function CsvToLatexTool() {
           </div>
         </div>
       </div>
+
+      {/* Result handoff: summary + VS Code/Cursor batch workflow + bundle / Pro */}
+      {parsed && output && (
+        <ResultHandoffCard
+          accent="tex"
+          summary={`Generated booktabs LaTeX table: ${parsed.rows.length} data ${parsed.rows.length === 1 ? "row" : "rows"} × ${parsed.headers.length} ${parsed.headers.length === 1 ? "column" : "columns"} (${[
+            `${VENUE_LABELS[venue]} preset`,
+            useSiunitx ? "siunitx alignment" : "standard numeric columns",
+            underlineSecondBest ? "2nd best underlined" : "2nd best not marked",
+            ...(useResizebox ? ["resizebox to \\linewidth"] : []),
+          ].join(", ")}).`}
+          editorHref="https://open-vsx.org/extension/draftledger/booktabs-studio?utm_source=citeflow&utm_medium=tool_result"
+          editorName="Booktabs Studio"
+          editorDescription="Apply the same booktabs rules, siunitx alignment, and best-value highlighting to every table in a .tex project, without leaving your editor."
+          paidDescription="Booktabs Studio Pro formats tables across a whole manuscript. The $59 bundle adds the rest of the academic publishing toolkit in one purchase."
+          paidLinks={[
+            {
+              href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",
+              label: "Complete Bundle — $59",
+              primary: true,
+            },
+            {
+              href: "https://draftledger.store/products/booktabs-studio?utm_source=citeflow&utm_medium=tool_result",
+              label: "Booktabs Studio — $19",
+            },
+          ]}
+        />
+      )}
 
       {/* Conversion CTA Card: TeXClip Pro + Draft & Ledger Companion */}
       <div className="rounded-2xl border border-tex-600/25 bg-gradient-to-br from-tex-50/70 via-white to-white p-5 shadow-sm sm:p-6">
