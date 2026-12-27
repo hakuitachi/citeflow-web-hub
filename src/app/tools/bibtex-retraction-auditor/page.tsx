@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 import { BibtexAuditorTool } from "@/components/BibtexAuditorTool";
 import { BIBTEX_GUIDES } from "@/data/guides-bibtex";
-import { SITE } from "@/config/site";
+import { EXTENSIONS, SITE } from "@/config/site";
+import { breadcrumbSchema, extensionSoftwareSchema, organizationSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Free BibTeX & DOI Retraction Auditor (Crossref + OpenAlex) | CiteFlow Tools",
@@ -15,16 +16,55 @@ export const metadata: Metadata = {
   },
 };
 
+
+const FAQS = [
+  {
+    question: "How does the BibTeX Retraction Auditor check for retracted papers and fake DOIs?",
+    answer:
+      "Your browser queries Crossref and OpenAlex APIs directly for every DOI or title in your references.bib file. It flags retracted papers, expressions of concern, non-existent AI-hallucinated DOIs, and arXiv preprints that now have peer-reviewed journal or conference versions.",
+  },
+  {
+    question: "Is my unpublished manuscript or references.bib file uploaded to a server?",
+    answer:
+      "No. Parsing, BibTeX formatting, and API lookups run 100% client-side in your browser tab. Your bibliography text is never stored on a CiteFlow backend.",
+  },
+  {
+    question: "What is the difference between this free web auditor and CiteGuard Pro?",
+    answer:
+      "The free web auditor handles manual paste-and-check passes for a single references.bib file with no install. CiteGuard Pro ($15 lifetime or $29/yr) runs as a browser extension directly inside Overleaf, Google Scholar, arXiv, and IEEE Xplore for unlimited bulk project audits and 1-click arXiv-to-journal upgrades.",
+  },
+  {
+    question: "Does it preserve my original Overleaf citation keys and protected acronyms?",
+    answer:
+      "Yes. Existing BibTeX keys stay intact so your \\cite{} commands keep compiling, and acronym capitalization (such as IEEE, LLM, DNA, and Transformer) is wrapped in braces when exporting cleaned BibTeX.",
+  },
+];
+
 export default function BibtexAuditorPage() {
+  const pageUrl = `${SITE.url}/tools/bibtex-retraction-auditor`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "CiteFlow BibTeX & DOI Retraction Auditor",
-    applicationCategory: "EducationalApplication",
-    operatingSystem: "Web Browser",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: metadata.description,
-    url: `${SITE.url}/tools/bibtex-retraction-auditor`,
+    "@graph": [
+      organizationSchema(),
+      breadcrumbSchema([
+        { name: "Home", url: SITE.url },
+        { name: "BibTeX & DOI Retraction Auditor", url: pageUrl },
+      ]),
+      extensionSoftwareSchema(
+        "citeguard",
+        pageUrl,
+        "CiteFlow BibTeX & DOI Retraction Auditor",
+        String(metadata.description || "")
+      ),
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      },
+    ],
   };
 
   return (
@@ -61,6 +101,36 @@ export default function BibtexAuditorPage() {
       <div className="mt-8">
         <BibtexAuditorTool />
       </div>
+
+      {/* FAQ Section */}
+      <section className="mt-14 border-t border-slate-200 pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            Frequently Asked Questions
+          </h2>
+          <div className="flex flex-wrap gap-3 text-xs font-semibold">
+            <Link href="/#pricing" className="text-cite-700 hover:underline">
+              Compare Free vs CiteGuard Pro
+            </Link>
+            <a
+              href={EXTENSIONS.citeguard.creemLifetimeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-slate-700 underline underline-offset-2 hover:text-slate-900"
+            >
+              CiteGuard Pro ({EXTENSIONS.citeguard.proLifetimePrice})
+            </a>
+          </div>
+        </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {FAQS.map((faq) => (
+            <div key={faq.question} className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="text-sm font-semibold text-slate-900">{faq.question}</h3>
+              <p className="mt-2 text-xs leading-6 text-slate-600">{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Related Guides */}
       <section className="mt-14 border-t border-slate-200 pt-10">

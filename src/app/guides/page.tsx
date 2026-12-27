@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ShieldCheck, FileCode2, ArrowRight } from "lucide-react";
 const BIBTEX_GUIDES = ALL_GUIDES.filter((g) => g.category === "citeguard");
 const TEXCLIP_GUIDES = ALL_GUIDES.filter((g) => g.category === "texclip");
-import { SITE } from "@/config/site";
+import { EXTENSIONS, SITE } from "@/config/site";
+import { breadcrumbSchema, organizationSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: `${ALL_GUIDES.length} BibTeX, DOI Retraction & AI LaTeX/Word Export Guides | CiteFlow Tools`,
@@ -16,8 +17,42 @@ export const metadata: Metadata = {
 };
 
 export default function GuidesIndexPage() {
+  const pageUrl = `${SITE.url}/guides`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      organizationSchema(),
+      breadcrumbSchema([
+        { name: "Home", url: SITE.url },
+        { name: "Guides", url: pageUrl },
+      ]),
+      {
+        "@type": "CollectionPage",
+        "@id": pageUrl,
+        url: pageUrl,
+        name: `${ALL_GUIDES.length} BibTeX, DOI Retraction & AI LaTeX/Word Export Guides`,
+        description: metadata.description,
+        isPartOf: { "@id": `${SITE.url}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: ALL_GUIDES.length,
+          itemListElement: ALL_GUIDES.map((g, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: g.title,
+            url: `${SITE.url}/guides/${g.slug}`,
+          })),
+        },
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Knowledge Base · {ALL_GUIDES.length} Technical Guides
@@ -29,6 +64,42 @@ export default function GuidesIndexPage() {
           Concise, verified answers to the most common academic bibliography and AI-to-Word /
           Overleaf formatting problems—each paired with a free browser-local tool.
         </p>
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <Link
+            href="/tools/bibtex-retraction-auditor"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-cite-700 px-4 py-2 text-xs font-semibold text-white hover:bg-cite-800"
+          >
+            Free BibTeX Auditor <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href="/tools/ai-latex-word-cleaner"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-tex-700 px-4 py-2 text-xs font-semibold text-white hover:bg-tex-800"
+          >
+            Free AI LaTeX Cleaner <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <a
+            href={EXTENSIONS.citeguard.creemLifetimeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+          >
+            CiteGuard Pro ({EXTENSIONS.citeguard.proLifetimePrice})
+          </a>
+          <a
+            href={EXTENSIONS.texclip.creemLifetimeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+          >
+            TeXClip Pro ({EXTENSIONS.texclip.proLifetimePrice})
+          </a>
+          <Link
+            href="/#pricing"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Compare Free vs Pro
+          </Link>
+        </div>
       </div>
 
       <section className="mt-12">

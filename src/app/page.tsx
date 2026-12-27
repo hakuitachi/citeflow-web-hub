@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { ALL_GUIDES } from "@/data/guides";
+import { extensionSoftwareSchema, organizationSchema } from "@/lib/schema";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -18,13 +20,28 @@ import { BIBTEX_GUIDES } from "@/data/guides-bibtex";
 import { TEXCLIP_GUIDES } from "@/data/guides-texclip";
 import { ProUpgradeButton } from "@/components/ProUpgradeModal";
 
+export const metadata: Metadata = {
+  alternates: {
+    canonical: SITE.url,
+  },
+};
+
 export default function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE.name,
-    url: SITE.url,
-    description: SITE.description,
+    "@graph": [
+      organizationSchema(),
+      {
+        "@type": "WebSite",
+        "@id": `${SITE.url}/#website`,
+        name: SITE.name,
+        url: SITE.url,
+        description: SITE.description,
+        publisher: { "@id": `${SITE.url}/#organization` },
+      },
+      extensionSoftwareSchema("citeguard", `${SITE.url}/tools/bibtex-retraction-auditor`),
+      extensionSoftwareSchema("texclip", `${SITE.url}/tools/ai-latex-word-cleaner`),
+    ],
   };
 
   return (

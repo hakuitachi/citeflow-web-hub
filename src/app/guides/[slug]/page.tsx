@@ -12,14 +12,10 @@ import {
 } from "lucide-react";
 import { ALL_GUIDES, getGuideBySlug, getRelatedGuides } from "@/data/guides";
 
-/** "$15" -> "15", "$29/yr" -> "29". Keeps JSON-LD offer prices tied to src/config/site.ts. */
-function usdAmount(label: string): string {
-  const match = label.match(/\$(\d+(?:\.\d+)?)/);
-  if (!match) throw new Error(`Unexpected price label: ${label}`);
-  return match[1];
-}
+import { breadcrumbSchema, extensionSoftwareSchema, organizationSchema } from "@/lib/schema";
 
-const UPGRADED_GUIDE_SLUGS = new Set([
+const CUSTOM_COMPARISON_SLUGS = new Set([
+  "check-bibtex-retracted-before-ieee-submission",
   "find-remove-retracted-references-overleaf-before-peer-review",
   "batch-export-ai-research-chats-to-latex-manuscript",
 ]);
@@ -97,6 +93,21 @@ export default async function GuideDetailPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      organizationSchema(),
+      breadcrumbSchema([
+        { name: "Home", url: SITE.url },
+        { name: "Guides", url: `${SITE.url}/guides` },
+        { name: guide.shortTitle, url: pageUrl },
+      ]),
+      {
+        "@type": "TechArticle",
+        headline: guide.title,
+        description: guide.metaDescription,
+        dateModified: guide.updatedAt,
+        mainEntityOfPage: pageUrl,
+        author: { "@id": `${SITE.url}/#organization` },
+        publisher: { "@id": `${SITE.url}/#organization` },
+      },
       {
         "@type": "FAQPage",
         mainEntity: guide.faqs.map((faq) => ({
@@ -119,54 +130,7 @@ export default async function GuideDetailPage({
           text: plainGuideText(step.detail),
         })),
       },
-      UPGRADED_GUIDE_SLUGS.has(guide.slug)
-        ? {
-            "@type": "SoftwareApplication",
-            name: ext.name,
-            applicationCategory: "BrowserApplication",
-            operatingSystem: "Chrome, Edge, Firefox",
-            url: `${SITE.url}/#pricing`,
-            description: ext.description,
-            offers: [
-              {
-                "@type": "Offer",
-                name: `${ext.name} free tier: ${ext.freeTier}`,
-                price: "0",
-                priceCurrency: "USD",
-                url: `${SITE.url}${guide.toolPath}`,
-              },
-              {
-                "@type": "Offer",
-                name: `${ext.name} Pro lifetime`,
-                price: usdAmount(ext.proLifetimePrice),
-                priceCurrency: "USD",
-                url: ext.creemLifetimeUrl,
-              },
-              ...(guide.extensionKey === "citeguard"
-                ? [
-                    {
-                      "@type": "Offer",
-                      name: "CiteGuard Pro annual",
-                      price: usdAmount(EXTENSIONS.citeguard.proAnnualPrice),
-                      priceCurrency: "USD",
-                      url: EXTENSIONS.citeguard.creemAnnualUrl,
-                    },
-                  ]
-                : []),
-            ],
-          }
-        : {
-            "@type": "SoftwareApplication",
-            name: isCite ? "CiteGuard" : "TeXClip",
-            applicationCategory: isCite ? "EducationalApplication" : "ProductivityApplication",
-            operatingSystem: "Chrome, Firefox, Edge, Web Browser",
-            url: `${SITE.url}${guide.toolPath}`,
-            offers: {
-              "@type": "Offer",
-              price: "0",
-              priceCurrency: "USD",
-            },
-          },
+      extensionSoftwareSchema(guide.extensionKey, `${SITE.url}${guide.toolPath}`),
     ],
   };
 
@@ -524,6 +488,81 @@ export default async function GuideDetailPage({
             >
               TeXClip Pro lifetime on Creem ({EXTENSIONS.texclip.proLifetimePrice})
             </a>
+            .
+          </p>
+        </section>
+      )}
+
+      {/* Default Free web tool vs Pro comparison for all other guides */}
+      {!CUSTOM_COMPARISON_SLUGS.has(guide.slug) && (
+        <section
+          aria-labelledby="free-vs-pro-default-heading"
+          className={`mt-10 rounded-2xl border p-6 ${
+            isCite
+              ? "border-cite-600/25 bg-cite-50/40"
+              : "border-tex-600/25 bg-tex-50/40"
+          }`}
+        >
+          <h2
+            id="free-vs-pro-default-heading"
+            className="text-xl font-bold tracking-tight text-slate-900"
+          >
+            Free web tool vs {ext.name} Pro: which workflow fits?
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            Start with the{" "}
+            <Link
+              href={guide.toolPath}
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              free {guide.toolLabel}
+            </Link>{" "}
+            when you need a quick, one-off pass in your browser with no install or account. When you
+            repeat this workflow across multi-file projects or full threads,{" "}
+            <strong className="text-slate-900">{ext.name} Pro</strong> (
+            {guide.extensionKey === "citeguard"
+              ? `${EXTENSIONS.citeguard.proLifetimePrice} lifetime or ${EXTENSIONS.citeguard.proAnnualPrice}`
+              : `${EXTENSIONS.texclip.proLifetimePrice} lifetime`}
+            ) runs directly inside your browser tabs and unlocks:
+          </p>
+          <ul className="mt-3 space-y-1.5 text-sm leading-6 text-slate-700">
+            {ext.proFeatures.map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <CheckCircle2
+                  className={`mt-1 h-4 w-4 shrink-0 ${isCite ? "text-cite-700" : "text-tex-700"}`}
+                />
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            Compare plans on the{" "}
+            <Link href="/#pricing" className="font-medium text-slate-900 underline underline-offset-2">
+              CiteFlow pricing section
+            </Link>
+            , or get a Creem license directly for{" "}
+            <a
+              href={ext.creemLifetimeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              {ext.name} Pro lifetime ({ext.proLifetimePrice})
+            </a>
+            {guide.extensionKey === "citeguard" && (
+              <>
+                {" "}
+                or{" "}
+                <a
+                  href={EXTENSIONS.citeguard.creemAnnualUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-slate-900 underline underline-offset-2"
+                >
+                  CiteGuard Pro annual ({EXTENSIONS.citeguard.proAnnualPrice})
+                </a>
+              </>
+            )}
             .
           </p>
         </section>

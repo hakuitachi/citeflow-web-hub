@@ -4,7 +4,8 @@ import Link from "next/link";
 import { FileCode2, ArrowRight } from "lucide-react";
 import { AiLatexCleanerTool } from "@/components/AiLatexCleanerTool";
 import { TEXCLIP_GUIDES } from "@/data/guides-texclip";
-import { SITE } from "@/config/site";
+import { EXTENSIONS, SITE } from "@/config/site";
+import { breadcrumbSchema, extensionSoftwareSchema, organizationSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Free ChatGPT & Claude LaTeX to Word (.docx) & Overleaf Cleaner | CiteFlow Tools",
@@ -15,16 +16,55 @@ export const metadata: Metadata = {
   },
 };
 
+
+const FAQS = [
+  {
+    question: "How do I paste ChatGPT or Claude equations into Microsoft Word as editable math?",
+    answer:
+      "Paste the raw AI response into the cleaner to normalize \\( \\) and \\[ \\] delimiters, then export a native .docx file or copy MathML. Word opens the equations as native OMML math objects that remain editable—not blurry screenshots.",
+  },
+  {
+    question: "Does this cleaner also convert Markdown tables into Overleaf LaTeX booktabs?",
+    answer:
+      "Yes. Pipe-delimited Markdown tables from ChatGPT, Claude, or Perplexity are cleaned alongside equations so you can export publication-ready Overleaf .tex or Obsidian .md files.",
+  },
+  {
+    question: "Are my ChatGPT or Claude research drafts sent to an external server?",
+    answer:
+      "No. KaTeX rendering, MathML/OMML conversion, and .docx ZIP packaging run 100% locally in your browser using client-side JavaScript.",
+  },
+  {
+    question: "When should I use TeXClip Pro instead of the free web cleaner?",
+    answer:
+      "Use this free web cleaner for individual copied responses. Upgrade to TeXClip Pro ($15 lifetime) when you want 1-click full-thread export directly inside ChatGPT, Claude, and Perplexity to Word (.docx), Overleaf (.tex), and Obsidian (.md).",
+  },
+];
+
 export default function AiLatexCleanerPage() {
+  const pageUrl = `${SITE.url}/tools/ai-latex-word-cleaner`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "CiteFlow AI LaTeX, Markdown & Word Cleaner",
-    applicationCategory: "ProductivityApplication",
-    operatingSystem: "Web Browser",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: metadata.description,
-    url: `${SITE.url}/tools/ai-latex-word-cleaner`,
+    "@graph": [
+      organizationSchema(),
+      breadcrumbSchema([
+        { name: "Home", url: SITE.url },
+        { name: "AI LaTeX, Markdown & Word Equation Cleaner", url: pageUrl },
+      ]),
+      extensionSoftwareSchema(
+        "texclip",
+        pageUrl,
+        "CiteFlow AI LaTeX, Markdown & Word Cleaner",
+        String(metadata.description || "")
+      ),
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      },
+    ],
   };
 
   return (
@@ -54,6 +94,36 @@ export default function AiLatexCleanerPage() {
       <div className="mt-8">
         <AiLatexCleanerTool />
       </div>
+
+      {/* FAQ Section */}
+      <section className="mt-14 border-t border-slate-200 pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            Frequently Asked Questions
+          </h2>
+          <div className="flex flex-wrap gap-3 text-xs font-semibold">
+            <Link href="/#pricing" className="text-tex-700 hover:underline">
+              Compare Free vs TeXClip Pro
+            </Link>
+            <a
+              href={EXTENSIONS.texclip.creemLifetimeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-slate-700 underline underline-offset-2 hover:text-slate-900"
+            >
+              TeXClip Pro ({EXTENSIONS.texclip.proLifetimePrice})
+            </a>
+          </div>
+        </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {FAQS.map((faq) => (
+            <div key={faq.question} className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="text-sm font-semibold text-slate-900">{faq.question}</h3>
+              <p className="mt-2 text-xs leading-6 text-slate-600">{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Related Guides */}
       <section className="mt-14 border-t border-slate-200 pt-10">

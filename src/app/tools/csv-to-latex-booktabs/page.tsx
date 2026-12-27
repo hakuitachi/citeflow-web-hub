@@ -6,6 +6,7 @@ import { CsvToLatexTool } from "@/components/CsvToLatexTool";
 import { TEXCLIP_GUIDES } from "@/data/guides-texclip";
 import { TEXCLIP_GUIDES_V2 } from "@/data/guides-texclip-v2";
 import { SITE } from "@/config/site";
+import { breadcrumbSchema, extensionSoftwareSchema, organizationSchema } from "@/lib/schema";
 
 const PAGE_URL = `${SITE.url}/tools/csv-to-latex-booktabs`;
 
@@ -49,28 +50,29 @@ const FAQS = [
 ];
 
 export default function CsvToLatexBooktabsPage() {
-  const softwareJsonLd = {
+  const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "CiteFlow CSV & Markdown to LaTeX Booktabs Generator",
-    applicationCategory: "EducationalApplication",
-    operatingSystem: "Web Browser",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: metadata.description,
-    url: PAGE_URL,
-  };
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQS.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: f.answer,
+    "@graph": [
+      organizationSchema(),
+      breadcrumbSchema([
+        { name: "Home", url: SITE.url },
+        { name: "CSV & Markdown to LaTeX Booktabs Generator", url: PAGE_URL },
+      ]),
+      extensionSoftwareSchema(
+        "texclip",
+        PAGE_URL,
+        "CiteFlow CSV & Markdown to LaTeX Booktabs Generator",
+        String(metadata.description || "")
+      ),
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
       },
-    })),
+    ],
   };
 
   const relatedGuides = [...TEXCLIP_GUIDES_V2, ...TEXCLIP_GUIDES]
@@ -81,11 +83,7 @@ export default function CsvToLatexBooktabsPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       <div className="max-w-3xl">
