@@ -263,9 +263,15 @@ export function BibtexAuditorTool() {
                         <p className="mt-1 text-xs text-slate-500 break-all">
                           {item.canonicalVenue ? `${item.canonicalVenue} · ` : ""}
                           {item.canonicalYear || item.inputYear || "Year n/a"}
-                          {item.canonicalDoi || item.inputDoi
-                            ? ` · DOI: ${item.canonicalDoi || item.inputDoi}`
-                            : ""}
+                          {(() => {
+                              const shownDoi =
+                                item.status === "arxiv-upgraded"
+                                  ? item.canonicalDoi && !/^10\.48550\/arxiv\./i.test(item.canonicalDoi)
+                                    ? item.canonicalDoi
+                                    : undefined
+                                  : item.canonicalDoi || item.inputDoi;
+                              return shownDoi ? ` · DOI: ${shownDoi}` : "";
+                            })()}
                         </p>
                       </div>
                     </div>
