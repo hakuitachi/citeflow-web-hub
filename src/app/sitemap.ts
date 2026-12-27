@@ -3,7 +3,7 @@ import { ALL_GUIDES } from "@/data/guides";
 import { SITE } from "@/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date("2026-12-26");
+  const now = new Date("2026-12-27");
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE.url, lastModified: now, changeFrequency: "weekly", priority: 1.0 },
     {
