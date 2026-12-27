@@ -1,11 +1,11 @@
-# CiteFlow Tools — Free Browser-Local Academic Micro-Tools & 60 Guides
+# CiteFlow Tools — Free Browser-Local Academic Micro-Tools & 62 Guides
 
 [![Live Site](https://img.shields.io/badge/Live-citeflow--web--hub.vercel.app-0f766e?style=flat-square)](https://citeflow-web-hub.vercel.app)
 [![Zero Backend](https://img.shields.io/badge/Privacy-100%25%20Browser--Local-1e293b?style=flat-square)](https://citeflow-web-hub.vercel.app)
 
 ![CiteFlow Tools Live Walkthrough](assets/demo.gif)
 
-Zero-backend Next.js App Router hub uniting **4 free, no-login browser-local academic micro-tools** and **60 technical troubleshooting guides** alongside the **CiteGuard** and **TeXClip** browser extensions:
+Zero-backend Next.js App Router hub uniting **4 free, no-login browser-local academic micro-tools** and **62 technical troubleshooting guides** alongside the **CiteGuard** and **TeXClip** browser extensions:
 
 ## Free Browser-Local Micro-Tools (No Login, Zero Server Uploads)
 
@@ -16,7 +16,7 @@ Zero-backend Next.js App Router hub uniting **4 free, no-login browser-local aca
 
 ## Companion Extensions & Guides
 
-- [**60 Troubleshooting Guides**](https://citeflow-web-hub.vercel.app/guides) — Statically pre-rendered AEO/SEO guides with `FAQPage`, `HowTo`, and `SoftwareApplication` JSON-LD.
+- [**62 Troubleshooting Guides**](https://citeflow-web-hub.vercel.app/guides) — Statically pre-rendered AEO/SEO guides with `FAQPage`, `HowTo`, and `SoftwareApplication` JSON-LD.
 - [**CiteGuard Extension**](https://github.com/hakuitachi/citeguard) — One-click BibTeX auditing & retraction checking on Google Scholar, arXiv, IEEE Xplore, PubMed, and Overleaf.
 - [**TeXClip Extension**](https://github.com/hakuitachi/texclip) — One-click ChatGPT, Claude & Perplexity export to native Word OMML (`.docx`), LaTeX (`.tex`), and Obsidian Markdown.
 
