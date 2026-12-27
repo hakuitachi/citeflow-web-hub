@@ -72,6 +72,21 @@ export async function generateMetadata({
       title: guide.title,
       description: guide.metaDescription,
       url,
+      images: [
+        {
+          url: "/og/citeflow-default.png",
+          width: 1200,
+          height: 630,
+          alt: "CiteFlow Tools — citation checks and LaTeX cleanup in the browser",
+          type: "image/png",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: guide.title,
+      description: guide.metaDescription,
+      images: ["/og/citeflow-default.png"],
     },
   };
 }

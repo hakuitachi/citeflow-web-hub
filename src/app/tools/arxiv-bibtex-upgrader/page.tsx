@@ -23,6 +23,20 @@ export const metadata: Metadata = {
       "Replace stale arXiv preprints with verified peer-reviewed CVPR, NeurIPS, ICLR, and IEEE BibTeX entries directly in your browser.",
     url: PAGE_URL,
     type: "website",
+    images: [
+      {
+        url: "/og/arxiv-bibtex-upgrader.png",
+        width: 1200,
+        height: 630,
+        alt: "arXiv to published BibTeX upgrader",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Batch arXiv to Published Conference & Journal BibTeX Upgrader",
+    images: ["/og/arxiv-bibtex-upgrader.png"],
   },
 };
 

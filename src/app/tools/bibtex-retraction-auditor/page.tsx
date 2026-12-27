@@ -14,6 +14,25 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE.url}/tools/bibtex-retraction-auditor`,
   },
+  openGraph: {
+    title: "Free BibTeX & DOI Retraction Auditor (Crossref + OpenAlex)",
+    url: `${SITE.url}/tools/bibtex-retraction-auditor`,
+    type: "website",
+    images: [
+      {
+        url: "/og/bibtex-retraction-auditor.png",
+        width: 1200,
+        height: 630,
+        alt: "BibTeX retraction and DOI auditor",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free BibTeX & DOI Retraction Auditor (Crossref + OpenAlex)",
+    images: ["/og/bibtex-retraction-auditor.png"],
+  },
 };
 
 

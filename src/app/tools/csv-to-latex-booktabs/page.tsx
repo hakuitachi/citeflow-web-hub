@@ -23,6 +23,20 @@ export const metadata: Metadata = {
       "Generate NeurIPS, IEEE, and ICML booktabs tables with automatic per-column best-value bolding and siunitx decimal alignment in your browser.",
     url: PAGE_URL,
     type: "website",
+    images: [
+      {
+        url: "/og/csv-to-latex-booktabs.png",
+        width: 1200,
+        height: 630,
+        alt: "CSV to LaTeX booktabs table generator",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CSV / Excel / Markdown to LaTeX Booktabs + siunitx Generator",
+    images: ["/og/csv-to-latex-booktabs.png"],
   },
 };
 

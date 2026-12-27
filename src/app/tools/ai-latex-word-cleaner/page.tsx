@@ -14,6 +14,25 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE.url}/tools/ai-latex-word-cleaner`,
   },
+  openGraph: {
+    title: "Free ChatGPT & Claude LaTeX to Word and Overleaf Cleaner",
+    url: `${SITE.url}/tools/ai-latex-word-cleaner`,
+    type: "website",
+    images: [
+      {
+        url: "/og/ai-latex-word-cleaner.png",
+        width: 1200,
+        height: 630,
+        alt: "AI LaTeX and Word equation cleaner",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free ChatGPT & Claude LaTeX to Word and Overleaf Cleaner",
+    images: ["/og/ai-latex-word-cleaner.png"],
+  },
 };
 
 

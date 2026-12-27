@@ -31,11 +31,21 @@ export const metadata: Metadata = {
     title: `${SITE.name} — Academic Citation & AI Typesetting Micro-Tools`,
     description: SITE.description,
     url: SITE.url,
+    images: [
+      {
+        url: "/og/citeflow-default.png",
+        width: 1200,
+        height: 630,
+        alt: "CiteFlow Tools — citation checks and LaTeX cleanup in the browser",
+        type: "image/png",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE.name,
     description: SITE.description,
+    images: ["/og/citeflow-default.png"],
   },
   robots: {
     index: true,
