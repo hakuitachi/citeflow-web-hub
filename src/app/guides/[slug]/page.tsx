@@ -12,6 +12,18 @@ import {
 } from "lucide-react";
 import { ALL_GUIDES, getGuideBySlug, getRelatedGuides } from "@/data/guides";
 
+/** "$15" -> "15", "$29/yr" -> "29". Keeps JSON-LD offer prices tied to src/config/site.ts. */
+function usdAmount(label: string): string {
+  const match = label.match(/\$(\d+(?:\.\d+)?)/);
+  if (!match) throw new Error(`Unexpected price label: ${label}`);
+  return match[1];
+}
+
+const UPGRADED_GUIDE_SLUGS = new Set([
+  "find-remove-retracted-references-overleaf-before-peer-review",
+  "batch-export-ai-research-chats-to-latex-manuscript",
+]);
+
 const GUIDE_LINK = /\[([^\]]+)\]\((\/guides\/[a-z0-9-]+)\)/g;
 
 function plainGuideText(text: string): string {
@@ -107,18 +119,54 @@ export default async function GuideDetailPage({
           text: plainGuideText(step.detail),
         })),
       },
-      {
-        "@type": "SoftwareApplication",
-        name: isCite ? "CiteGuard" : "TeXClip",
-        applicationCategory: isCite ? "EducationalApplication" : "ProductivityApplication",
-        operatingSystem: "Chrome, Firefox, Edge, Web Browser",
-        url: `${SITE.url}${guide.toolPath}`,
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-        },
-      },
+      UPGRADED_GUIDE_SLUGS.has(guide.slug)
+        ? {
+            "@type": "SoftwareApplication",
+            name: ext.name,
+            applicationCategory: "BrowserApplication",
+            operatingSystem: "Chrome, Edge, Firefox",
+            url: `${SITE.url}/#pricing`,
+            description: ext.description,
+            offers: [
+              {
+                "@type": "Offer",
+                name: `${ext.name} free tier: ${ext.freeTier}`,
+                price: "0",
+                priceCurrency: "USD",
+                url: `${SITE.url}${guide.toolPath}`,
+              },
+              {
+                "@type": "Offer",
+                name: `${ext.name} Pro lifetime`,
+                price: usdAmount(ext.proLifetimePrice),
+                priceCurrency: "USD",
+                url: ext.creemLifetimeUrl,
+              },
+              ...(guide.extensionKey === "citeguard"
+                ? [
+                    {
+                      "@type": "Offer",
+                      name: "CiteGuard Pro annual",
+                      price: usdAmount(EXTENSIONS.citeguard.proAnnualPrice),
+                      priceCurrency: "USD",
+                      url: EXTENSIONS.citeguard.creemAnnualUrl,
+                    },
+                  ]
+                : []),
+            ],
+          }
+        : {
+            "@type": "SoftwareApplication",
+            name: isCite ? "CiteGuard" : "TeXClip",
+            applicationCategory: isCite ? "EducationalApplication" : "ProductivityApplication",
+            operatingSystem: "Chrome, Firefox, Edge, Web Browser",
+            url: `${SITE.url}${guide.toolPath}`,
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+          },
     ],
   };
 
@@ -346,6 +394,135 @@ export default async function GuideDetailPage({
               className="font-medium text-slate-900 underline underline-offset-2"
             >
               the annual plan on Creem ({EXTENSIONS.citeguard.proAnnualPrice})
+            </a>
+            .
+          </p>
+        </section>
+      )}
+
+      {/* Free web tool vs Pro comparison: Overleaf retracted-references guide */}
+      {guide.slug === "find-remove-retracted-references-overleaf-before-peer-review" && (
+        <section
+          aria-labelledby="free-vs-pro-overleaf-heading"
+          className="mt-10 rounded-2xl border border-cite-600/25 bg-cite-50/40 p-6"
+        >
+          <h2
+            id="free-vs-pro-overleaf-heading"
+            className="text-xl font-bold tracking-tight text-slate-900"
+          >
+            Free web auditor or CiteGuard Pro: which one fits this Overleaf project?
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            Use the{" "}
+            <Link
+              href="/tools/bibtex-retraction-auditor"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              free BibTeX &amp; DOI Retraction Auditor
+            </Link>{" "}
+            when you need a one-off check of a single Overleaf <span className="font-mono">.bib</span>{" "}
+            file before peer review. You copy the file contents out of Overleaf, paste them into the
+            web tool, review the retraction flags, and fix the entries by hand. No install or license
+            is needed for that manual pass.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            The CiteGuard extension is the better fit when you would rather check references inside
+            the Overleaf project itself, without copying the <span className="font-mono">.bib</span>{" "}
+            file out. Its free tier covers a {EXTENSIONS.citeguard.freeTier.replace(/^Free /, "")}.
+            CiteGuard Pro ({EXTENSIONS.citeguard.proLifetimePrice} lifetime or{" "}
+            {EXTENSIONS.citeguard.proAnnualPrice}) adds:
+          </p>
+          <ul className="mt-3 space-y-1.5 text-sm leading-6 text-slate-700">
+            {EXTENSIONS.citeguard.proFeatures.map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-cite-700" />
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            If your Overleaf project splits references across several{" "}
+            <span className="font-mono">.bib</span> files, or you repeat this check for co-author
+            projects before each review round, compare both plans on the{" "}
+            <Link href="/#pricing" className="font-medium text-slate-900 underline underline-offset-2">
+              CiteFlow pricing section
+            </Link>
+            , or go straight to{" "}
+            <a
+              href={EXTENSIONS.citeguard.creemLifetimeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              CiteGuard Pro lifetime on Creem ({EXTENSIONS.citeguard.proLifetimePrice})
+            </a>{" "}
+            or{" "}
+            <a
+              href={EXTENSIONS.citeguard.creemAnnualUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              the annual plan on Creem ({EXTENSIONS.citeguard.proAnnualPrice})
+            </a>
+            .
+          </p>
+        </section>
+      )}
+
+      {/* Free web tool vs Pro comparison: long AI research chats to LaTeX guide */}
+      {guide.slug === "batch-export-ai-research-chats-to-latex-manuscript" && (
+        <section
+          aria-labelledby="free-vs-pro-ai-chats-heading"
+          className="mt-10 rounded-2xl border border-tex-600/25 bg-tex-50/40 p-6"
+        >
+          <h2
+            id="free-vs-pro-ai-chats-heading"
+            className="text-xl font-bold tracking-tight text-slate-900"
+          >
+            Free web cleaner or TeXClip Pro: which one fits this AI conversation?
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            Use the{" "}
+            <Link
+              href="/tools/ai-latex-word-cleaner"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              free AI LaTeX, Markdown &amp; Word Equation Cleaner
+            </Link>{" "}
+            when you have one response, or a few copied turns, to turn into a{" "}
+            <span className="font-mono">.tex</span> section. You paste the Markdown in, check the
+            KaTeX preview, and download the file. No install or license is needed for that manual
+            pass.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            The TeXClip extension is the better fit when the derivation runs across a long ChatGPT,
+            Claude, or Perplexity thread and you would rather export it from the chat page than copy
+            each turn. Its free tier covers a {EXTENSIONS.texclip.freeTier.replace(/^Free /, "")}.
+            TeXClip Pro ({EXTENSIONS.texclip.proLifetimePrice} lifetime) adds:
+          </p>
+          <ul className="mt-3 space-y-1.5 text-sm leading-6 text-slate-700">
+            {EXTENSIONS.texclip.proFeatures.map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-tex-700" />
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            If you regularly turn multi-turn AI research chats into manuscript sections, compare the
+            free tools and Pro on the{" "}
+            <Link href="/#pricing" className="font-medium text-slate-900 underline underline-offset-2">
+              CiteFlow pricing section
+            </Link>
+            , or go straight to{" "}
+            <a
+              href={EXTENSIONS.texclip.creemLifetimeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-slate-900 underline underline-offset-2"
+            >
+              TeXClip Pro lifetime on Creem ({EXTENSIONS.texclip.proLifetimePrice})
             </a>
             .
           </p>
