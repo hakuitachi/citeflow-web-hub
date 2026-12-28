@@ -1,3 +1,4 @@
+import { latexToOmmlInline, latexToOmmlPara } from "./latexToOmml";
 import katex from "katex";
 import JSZip from "jszip";
 
@@ -57,8 +58,11 @@ export function normalizeToObsidianMarkdown(raw: string, opts: CleanOptions): st
   // Convert inline math \( ... \) -> $...$
   text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_m, inner) => `$${inner.trim()}$`);
 
-  // Clean stray spaces inside single dollar inline math like "$ x + y $"
-  text = text.replace(/(?<!\$)\$\s+([^$\n]+?)\s+\$(?!\$)/g, "$$$1$");
+  // Single-line display math $$...$$ -> block form used by the converters.
+  text = text.replace(/^\$\$(.+?)\$\$$/gm, (_m, inner) => `$$\n${inner.trim()}\n$$`);
+
+  // Trim spaces inside paired inline math without eating spaces between equations.
+  text = text.replace(/(?<!\$)\$(?!\$)([^$\n]+?)\$(?!\$)/g, (_m, inner) => `$${inner.trim()}$`);
 
   if (opts.stripCitations) {
     text = text.replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "");
@@ -131,6 +135,21 @@ export function convertToCleanLatex(raw: string, opts: CleanOptions): string {
 
   while (i < lines.length) {
     const line = lines[i];
+
+    // Fenced code block
+    if (line.trim().startsWith("```")) {
+      const code: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        code.push(lines[i]);
+        i++;
+      }
+      out.push("\\begin{verbatim}");
+      out.push(...code);
+      out.push("\\end{verbatim}");
+      i++;
+      continue;
+    }
 
     // Display math block $$ ... $$
     if (line.trim() === "$$") {
@@ -322,14 +341,30 @@ function xmlEscape(s: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function buildDocxParagraph(text: string, opts?: { bold?: boolean; sizeHalfPt?: number; italic?: boolean; monospace?: boolean }): string {
+function docxTextRun(text: string, opts?: { bold?: boolean; sizeHalfPt?: number; italic?: boolean; monospace?: boolean }): string {
   const rPr: string[] = [];
   if (opts?.bold) rPr.push("<w:b/>");
   if (opts?.italic) rPr.push("<w:i/>");
   if (opts?.sizeHalfPt) rPr.push(`<w:sz w:val="${opts.sizeHalfPt}"/><w:szCs w:val="${opts.sizeHalfPt}"/>`);
-  if (opts?.monospace) rPr.push('<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>');
+  if (opts?.monospace) rPr.push('<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>');
   const rPrXml = rPr.length ? `<w:rPr>${rPr.join("")}</w:rPr>` : "";
-  return `<w:p><w:r>${rPrXml}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+  return `<w:r>${rPrXml}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r>`;
+}
+
+function buildDocxParagraph(text: string, opts?: { bold?: boolean; sizeHalfPt?: number; italic?: boolean; monospace?: boolean }): string {
+  if (opts?.monospace) {
+    return `<w:p>${docxTextRun(text, opts)}</w:p>`;
+  }
+  const cleaned = text.replace(/\*\*(.+?)\*\*/g, "$1");
+  const parts = cleaned.split(/(\$[^$]+\$)/g);
+  const runs = parts.map((part) => {
+    if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
+      return latexToOmmlInline(part.slice(1, -1));
+    }
+    const bold = Boolean(opts?.bold) || /^\*\*.+\*\*$/.test(text.trim());
+    return part ? docxTextRun(part, { ...opts, bold: opts?.bold || bold }) : "";
+  }).join("");
+  return `<w:p>${runs}</w:p>`;
 }
 
 function buildDocxTable(rows: string[][]): string {
@@ -361,6 +396,16 @@ export async function generateDocxBlob(raw: string, opts: CleanOptions): Promise
   while (i < lines.length) {
     const line = lines[i];
 
+    if (line.trim().startsWith("```")) {
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        bodyBlocks.push(buildDocxParagraph(lines[i], { monospace: true, sizeHalfPt: 20 }));
+        i++;
+      }
+      i++;
+      continue;
+    }
+
     if (line.trim() === "$$") {
       const mathLines: string[] = [];
       i++;
@@ -369,7 +414,7 @@ export async function generateDocxBlob(raw: string, opts: CleanOptions): Promise
         i++;
       }
       const expr = mathLines.join(" ").trim();
-      bodyBlocks.push(buildDocxParagraph(expr, { monospace: true, sizeHalfPt: 22 }));
+      bodyBlocks.push(`<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${latexToOmmlPara(expr)}</w:p>`);
       i++;
       continue;
     }
@@ -409,7 +454,7 @@ export async function generateDocxBlob(raw: string, opts: CleanOptions): Promise
   }
 
   const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
   <w:body>
     ${bodyBlocks.join("\n    ")}
     <w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>
