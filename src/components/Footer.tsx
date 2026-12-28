@@ -1,8 +1,15 @@
+"use client";
+
 import { ALL_GUIDES } from "@/data/guides";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ECOSYSTEM_TOOLS, EXTENSIONS, SITE } from "@/config/site";
 
 export function Footer() {
+  const pathname = usePathname() || "/";
+  const zh = pathname === "/zh" || pathname.startsWith("/zh/");
+  const bibHref = zh ? "/zh/tools/bibtex-retraction-auditor" : "/tools/bibtex-retraction-auditor";
+  const csvHref = zh ? "/zh/tools/csv-to-latex-booktabs" : "/tools/csv-to-latex-booktabs";
   return (
     <footer className="mt-20 border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -15,27 +22,35 @@ export function Footer() {
               <span className="text-sm font-semibold text-slate-900">{SITE.name}</span>
             </div>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              100% browser-local citation auditing and AI LaTeX/Word typesetting micro-tools. Zero
-              backend servers. Zero manuscript uploads.{" "}Anonymous visit counts record only the visit
-              source, page path, and copy, download, or purchase-button clicks. No IP addresses,
-              cookies, or tool input are stored.{" "}
+              {zh ? (
+                <>
+                  完全在浏览器本地运行的文献检查和 AI LaTeX/Word 排版小工具，没有后端服务器，不上传论文稿件。匿名访问计数只记录访问来源、页面路径，以及复制、下载或购买按钮的点击，不存储 IP 地址、Cookie 或工具输入内容。{" "}
+                </>
+              ) : (
+                <>
+                  100% browser-local citation auditing and AI LaTeX/Word typesetting micro-tools. Zero
+                  backend servers. Zero manuscript uploads.{" "}Anonymous visit counts record only the visit
+                  source, page path, and copy, download, or purchase-button clicks. No IP addresses,
+                  cookies, or tool input are stored.{" "}
+                </>
+              )}
               <Link href="/privacy" className="underline hover:text-slate-900">
-                Privacy
+                {zh ? "隐私说明" : "Privacy"}
               </Link>
             </p>
           </div>
 
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Free Micro-Tools
+              {zh ? "免费小工具" : "Free Micro-Tools"}
             </h3>
             <ul className="mt-3 space-y-2.5 text-sm">
               <li>
                 <Link
-                  href="/tools/bibtex-retraction-auditor"
+                  href={bibHref}
                   className="text-slate-600 hover:text-slate-900"
                 >
-                  BibTeX &amp; DOI Retraction Auditor
+                  {zh ? "BibTeX 撤稿与 DOI 检查" : "BibTeX & DOI Retraction Auditor"}
                 </Link>
               </li>
               <li>
@@ -43,15 +58,15 @@ export function Footer() {
                   href="/tools/ai-latex-word-cleaner"
                   className="text-slate-600 hover:text-slate-900"
                 >
-                  AI LaTeX, Markdown &amp; Word Cleaner
+                  {zh ? "AI LaTeX、Markdown 与 Word 清理（英文界面）" : "AI LaTeX, Markdown & Word Cleaner"}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/tools/csv-to-latex-booktabs"
+                  href={csvHref}
                   className="text-slate-600 hover:text-slate-900"
                 >
-                  CSV &amp; Markdown to LaTeX Booktabs
+                  {zh ? "CSV 与 Markdown 转 LaTeX Booktabs" : "CSV & Markdown to LaTeX Booktabs"}
                 </Link>
               </li>
               <li>
@@ -59,12 +74,12 @@ export function Footer() {
                   href="/tools/arxiv-bibtex-upgrader"
                   className="text-slate-600 hover:text-slate-900"
                 >
-                  Batch arXiv to Published BibTeX Upgrader
+                  {zh ? "arXiv 批量升级为正式发表版 BibTeX（英文界面）" : "Batch arXiv to Published BibTeX Upgrader"}
                 </Link>
               </li>
               <li>
                 <Link href="/guides" className="text-slate-600 hover:text-slate-900">
-                  All {ALL_GUIDES.length} Academic &amp; LaTeX Guides
+                  {zh ? `全部 ${ALL_GUIDES.length} 篇学术与 LaTeX 指南（英文）` : `All ${ALL_GUIDES.length} Academic & LaTeX Guides`}
                 </Link>
               </li>
             </ul>
@@ -72,7 +87,7 @@ export function Footer() {
 
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Browser Extensions
+              {zh ? "浏览器扩展" : "Browser Extensions"}
             </h3>
             <ul className="mt-3 space-y-2.5 text-sm">
               <li>
@@ -97,7 +112,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/#pricing" className="text-slate-600 hover:text-slate-900">
-                  Free vs. Pro License Keys
+                  {zh ? "免费版与 Pro 许可证" : "Free vs. Pro License Keys"}
                 </Link>
               </li>
             </ul>
@@ -105,7 +120,7 @@ export function Footer() {
 
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Popular Guides
+              {zh ? "热门指南（英文）" : "Popular Guides"}
             </h3>
             <ul className="mt-3 space-y-2.5 text-sm">
               <li>
@@ -138,7 +153,7 @@ export function Footer() {
 
         <div className="mt-10 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Related Research Tools &amp; Sister Projects
+            {zh ? "相关科研工具与姊妹项目" : "Related Research Tools & Sister Projects"}
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {ECOSYSTEM_TOOLS.map((tool) => (
@@ -164,10 +179,11 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} CiteFlow Tools. Runs 100% locally in your browser.</p>
+          <p>© {new Date().getFullYear()} CiteFlow Tools. {zh ? "完全在你的浏览器本地运行。" : "Runs 100% locally in your browser."}</p>
           <p>
-            Public scholarly metadata powered by Crossref &amp; OpenAlex APIs. Payments &amp;
-            License Keys via Creem.
+            {zh
+              ? "公开学术元数据来自 Crossref 和 OpenAlex 接口。付款与许可证密钥由 Creem 提供。"
+              : "Public scholarly metadata powered by Crossref & OpenAlex APIs. Payments & License Keys via Creem."}
           </p>
         </div>
       </div>

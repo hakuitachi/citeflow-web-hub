@@ -24,9 +24,24 @@ const NAV_LINKS = [
   { href: "/guides", label: `${ALL_GUIDES.length} Guides`, icon: BookOpen },
 ];
 
+const NAV_LABELS_ZH: Record<string, string> = {
+  "/tools/bibtex-retraction-auditor": "BibTeX 撤稿检查",
+  "/tools/ai-latex-word-cleaner": "LaTeX 清理",
+  "/tools/csv-to-latex-booktabs": "Booktabs 表格",
+  "/tools/arxiv-bibtex-upgrader": "arXiv 升级",
+};
+
+const ZH_TOOL_PATHS = new Set(["/tools/bibtex-retraction-auditor", "/tools/csv-to-latex-booktabs"]);
+
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const zh = pathname === "/zh" || pathname.startsWith("/zh/");
+  const links = NAV_LINKS.map((item) => ({
+    ...item,
+    href: zh && ZH_TOOL_PATHS.has(item.href) ? `/zh${item.href}` : item.href,
+    label: zh ? NAV_LABELS_ZH[item.href] ?? (item.href === "/guides" ? `${ALL_GUIDES.length} 篇指南` : item.label) : item.label,
+  }));
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#FAF9F6]/90 backdrop-blur-md">
@@ -43,8 +58,8 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-          {NAV_LINKS.map((item) => {
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={zh ? "主导航" : "Primary"}>
+          {links.map((item) => {
             const active = pathname === item.href || pathname.startsWith(item.href + "/");
             const Icon = item.icon;
             return (
@@ -66,7 +81,7 @@ export function Navbar() {
             href="/#pricing"
             className="ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 xl:text-sm"
           >
-            Extensions &amp; Pro
+            {zh ? "扩展与 Pro" : "Extensions & Pro"}
             <ArrowUpRight className="h-3.5 w-3.5 text-slate-500" />
           </Link>
         </nav>
@@ -75,7 +90,7 @@ export function Navbar() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 lg:hidden"
-          aria-label="Toggle navigation menu"
+          aria-label={zh ? "打开或关闭导航菜单" : "Toggle navigation menu"}
           aria-expanded={open}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -85,7 +100,7 @@ export function Navbar() {
       {open && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
           <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => {
+            {links.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
@@ -104,7 +119,7 @@ export function Navbar() {
               onClick={() => setOpen(false)}
               className="mt-1 flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white"
             >
-              Extensions &amp; Pro Pricing
+              {zh ? "扩展与 Pro 价格" : "Extensions & Pro Pricing"}
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>

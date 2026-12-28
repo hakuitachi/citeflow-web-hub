@@ -7,6 +7,7 @@ import { TEXCLIP_GUIDES } from "@/data/guides-texclip";
 import { TEXCLIP_GUIDES_V2 } from "@/data/guides-texclip-v2";
 import { SITE } from "@/config/site";
 import { breadcrumbSchema, extensionSoftwareSchema, organizationSchema } from "@/lib/schema";
+import { LanguageOffer } from "@/components/LanguageOffer";
 
 const PAGE_URL = `${SITE.url}/tools/csv-to-latex-booktabs`;
 
@@ -95,6 +96,7 @@ export default function CsvToLatexBooktabsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+      <LanguageOffer zhHref="/zh/tools/csv-to-latex-booktabs" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

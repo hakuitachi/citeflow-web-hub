@@ -91,7 +91,7 @@ export function FirstPartyAnalytics() {
     const used = new Set<string>();
     const markUse = () => {
       const p = window.location.pathname;
-      if (!p.startsWith("/tools/") || used.has(p)) return;
+      if (!(p.startsWith("/tools/") || p.startsWith("/zh/tools/")) || used.has(p)) return;
       used.add(p);
       track("tool_use");
     };
@@ -118,12 +118,12 @@ export function FirstPartyAnalytics() {
       const btn = target.closest("button");
       if (!btn) return;
       const label = buttonLabel(btn);
-      const inTool = window.location.pathname.startsWith("/tools/");
+      const inTool = /^\/(zh\/)?tools\//.test(window.location.pathname);
       if (!inTool) return;
-      if (/^(copy|copied)/.test(label) || / copy /.test(" " + label + " ")) {
+      if (/^(copy|copied)/.test(label) || / copy /.test(" " + label + " ") || /^(复制|已复制)/.test(label)) {
         markUse();
         track("result_copy");
-      } else if (/^download/.test(label)) {
+      } else if (/^(download|下载)/.test(label)) {
         markUse();
         track("result_download");
       } else {

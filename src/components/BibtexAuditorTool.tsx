@@ -24,6 +24,8 @@ import {
 import { EXTENSIONS } from "@/config/site";
 import { ProUpgradeButton } from "@/components/ProUpgradeModal";
 import { ResultHandoffCard } from "@/components/ResultHandoffCard";
+import { ZhProductCard } from "@/components/ZhProductCard";
+import type { AuditIssue } from "@/lib/bibtex-auditor";
 
 const STATUS_META: Record<
   AuditStatus,
@@ -56,7 +58,48 @@ const STATUS_META: Record<
   },
 };
 
-export function BibtexAuditorTool() {
+const STATUS_LABEL_ZH: Record<AuditStatus, string> = {
+  verified: "已核实",
+  retracted: "已撤稿",
+  hallucinated: "疑似虚构 / 404",
+  "arxiv-upgraded": "arXiv → 已发表",
+  formatting: "格式修正",
+};
+
+function zhIssueMessage(issue: AuditIssue): string {
+  const m = issue.message;
+  switch (issue.code) {
+    case "TITLE_CASE":
+      return "标题中有未加花括号的缩写（BibTeX 会把它转成小写，除非用 {花括号} 保护）。";
+    case "MISSING_YEAR":
+      return "缺少年份（year）字段。";
+    case "DOI_NOT_FOUND": {
+      const doi = m.match(/DOI "([^"]*)"/)?.[1] ?? "";
+      return `DOI “${doi}” 在 Crossref 和 OpenAlex 中都无法解析，很可能是 AI 虚构或格式错误的 DOI。`;
+    }
+    case "RETRACTED":
+      return m.includes("OpenAlex")
+        ? "OpenAlex 学术元数据将该文献标记为已撤稿（RETRACTED）。"
+        : "Crossref 的更新记录（updated-by）显示该文献有正式撤稿通知。";
+    case "TITLE_MISMATCH": {
+      const mm = m.match(/different paper: "(.*)" \(similarity (\d+)%\)/);
+      return mm
+        ? `该 DOI 对应的是另一篇论文：“${mm[1]}”（标题相似度 ${mm[2]}%）。`
+        : "该 DOI 对应的是另一篇论文，请核对标题。";
+    }
+    case "ARXIV_PUBLISHED": {
+      const mm = m.match(/Published version found in (.*?)(?: \((\d{4})\))?\. Upgraded/);
+      return mm
+        ? `已在 ${mm[1]}${mm[2] ? `（${mm[2]} 年）` : ""}找到正式发表版本，已自动升级 BibTeX。`
+        : "已找到正式发表版本，已自动升级 BibTeX。";
+    }
+    default:
+      return m;
+  }
+}
+
+export function BibtexAuditorTool({ locale = "en" }: { locale?: "en" | "zh" }) {
+  const zh = locale === "zh";
   const [input, setInput] = useState(DEMO_BIBTEX);
   const [results, setResults] = useState<AuditResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -81,7 +124,7 @@ export function BibtexAuditorTool() {
 
   async function handleRunAudit() {
     if (!input.trim()) {
-      setError("Paste at least one BibTeX entry, DOI, or arXiv ID to audit.");
+      setError(zh ? "请至少粘贴一条 BibTeX 条目、DOI 或 arXiv 编号再开始检查。" : "Paste at least one BibTeX entry, DOI, or arXiv ID to audit.");
       return;
     }
     setError(null);
@@ -89,12 +132,12 @@ export function BibtexAuditorTool() {
     try {
       const audited = await auditBibliography(input);
       if (audited.length === 0) {
-        setError("No valid BibTeX entries or DOIs detected.");
+        setError(zh ? "未识别到有效的 BibTeX 条目或 DOI。" : "No valid BibTeX entries or DOIs detected.");
       }
       setResults(audited);
       setHasAudited(true);
     } catch {
-      setError("Network error while contacting Crossref/OpenAlex. Please try again.");
+      setError(zh ? "连接 Crossref/OpenAlex 时出现网络错误，请稍后重试。" : "Network error while contacting Crossref/OpenAlex. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -128,11 +171,12 @@ export function BibtexAuditorTool() {
               htmlFor="bibtex-input"
               className="text-sm font-semibold text-slate-900"
             >
-              Paste BibTeX (<span className="font-mono">.bib</span>), DOIs, or arXiv IDs
+              {zh ? (<>粘贴 BibTeX（<span className="font-mono">.bib</span>）、DOI 或 arXiv 编号</>) : (<>Paste BibTeX (<span className="font-mono">.bib</span>), DOIs, or arXiv IDs</>)}
             </label>
             <p className="mt-0.5 text-xs text-slate-500">
-              Runs live in your browser against public Crossref &amp; OpenAlex APIs. Zero server
-              storage.
+              {zh
+                ? "在你的浏览器中直接查询公开的 Crossref 和 OpenAlex 接口，服务器不保存任何内容。"
+                : "Runs live in your browser against public Crossref & OpenAlex APIs. Zero server storage."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -145,7 +189,7 @@ export function BibtexAuditorTool() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
             >
               <FileText className="h-3.5 w-3.5" />
-              Load 5-Case Demo
+              {zh ? "载入 5 条示例" : "Load 5-Case Demo"}
             </button>
             <button
               type="button"
@@ -158,7 +202,7 @@ export function BibtexAuditorTool() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Clear
+              {zh ? "清空" : "Clear"}
             </button>
           </div>
         </div>
@@ -169,7 +213,7 @@ export function BibtexAuditorTool() {
           onChange={(e) => setInput(e.target.value)}
           rows={11}
           spellCheck={false}
-          placeholder="@article{key, title={...}, doi={10.1038/...}} or one DOI per line"
+          placeholder={zh ? "@article{key, title={...}, doi={10.1038/...}}，或每行一个 DOI" : "@article{key, title={...}, doi={10.1038/...}} or one DOI per line"}
           className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50/70 p-4 font-mono text-xs leading-6 text-slate-800 outline-none transition focus:border-cite-600 focus:bg-white focus:ring-2 focus:ring-cite-600/15"
         />
 
@@ -189,21 +233,21 @@ export function BibtexAuditorTool() {
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Auditing via Crossref &amp; OpenAlex...
+                {zh ? "正在通过 Crossref 和 OpenAlex 检查…" : "Auditing via Crossref & OpenAlex..."}
               </>
             ) : (
               <>
                 <Play className="h-4 w-4 fill-current" />
-                Run Live Retraction &amp; DOI Audit
+                {zh ? "开始检查撤稿与 DOI" : "Run Live Retraction & DOI Audit"}
               </>
             )}
           </button>
 
           <p className="text-xs text-slate-500">
-            Checks: <span className="font-medium text-slate-700">Retractions</span> ·{" "}
-            <span className="font-medium text-slate-700">Fake/404 DOIs</span> ·{" "}
-            <span className="font-medium text-slate-700">arXiv → Published</span> ·{" "}
-            <span className="font-medium text-slate-700">Acronym Braces</span>
+            {zh ? "检查项：" : "Checks: "}<span className="font-medium text-slate-700">{zh ? "撤稿" : "Retractions"}</span> ·{" "}
+            <span className="font-medium text-slate-700">{zh ? "虚构/404 DOI" : "Fake/404 DOIs"}</span> ·{" "}
+            <span className="font-medium text-slate-700">{zh ? "arXiv → 已发表" : "arXiv → Published"}</span> ·{" "}
+            <span className="font-medium text-slate-700">{zh ? "缩写花括号保护" : "Acronym Braces"}</span>
           </p>
         </div>
       </div>
@@ -214,12 +258,12 @@ export function BibtexAuditorTool() {
           {/* Summary Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { label: "Total Entries", value: summary.total, tone: "text-slate-900 bg-white border-slate-200" },
-              { label: "Verified", value: summary.verified, tone: "text-emerald-800 bg-emerald-50 border-emerald-200" },
-              { label: "Retracted", value: summary.retracted, tone: "text-red-800 bg-red-50 border-red-200" },
-              { label: "Hallucinated", value: summary.hallucinated, tone: "text-rose-800 bg-rose-50 border-rose-200" },
-              { label: "arXiv Upgraded", value: summary.upgraded, tone: "text-indigo-800 bg-indigo-50 border-indigo-200" },
-              { label: "Format Fixes", value: summary.formatting, tone: "text-amber-800 bg-amber-50 border-amber-200" },
+              { label: zh ? "条目总数" : "Total Entries", value: summary.total, tone: "text-slate-900 bg-white border-slate-200" },
+              { label: zh ? "已核实" : "Verified", value: summary.verified, tone: "text-emerald-800 bg-emerald-50 border-emerald-200" },
+              { label: zh ? "已撤稿" : "Retracted", value: summary.retracted, tone: "text-red-800 bg-red-50 border-red-200" },
+              { label: zh ? "疑似虚构" : "Hallucinated", value: summary.hallucinated, tone: "text-rose-800 bg-rose-50 border-rose-200" },
+              { label: zh ? "arXiv 已升级" : "arXiv Upgraded", value: summary.upgraded, tone: "text-indigo-800 bg-indigo-50 border-indigo-200" },
+              { label: zh ? "格式修正" : "Format Fixes", value: summary.formatting, tone: "text-amber-800 bg-amber-50 border-amber-200" },
             ].map((stat) => (
               <div key={stat.label} className={`rounded-xl border p-3.5 ${stat.tone}`}>
                 <div className="text-2xl font-bold tracking-tight">{stat.value}</div>
@@ -232,7 +276,7 @@ export function BibtexAuditorTool() {
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-3.5">
               <h2 className="text-sm font-semibold text-slate-900">
-                Entry-by-Entry Verification Report
+                {zh ? "逐条核查报告" : "Entry-by-Entry Verification Report"}
               </h2>
             </div>
             <div className="divide-y divide-slate-200">
@@ -248,13 +292,13 @@ export function BibtexAuditorTool() {
                             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badgeClass}`}
                           >
                             <Icon className="h-3.5 w-3.5" />
-                            {meta.label}
+                            {zh ? STATUS_LABEL_ZH[item.status] : meta.label}
                           </span>
                           <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
                             @{item.entryType}&#123;{item.citeKey}&#125;
                           </span>
                           {item.source && (
-                            <span className="text-xs text-slate-400">via {item.source}</span>
+                            <span className="text-xs text-slate-400">{zh ? "来源：" : "via "}{item.source === "Local Parser" && zh ? "本地解析" : item.source}</span>
                           )}
                         </div>
                         <h3 className="mt-2 text-sm font-semibold text-slate-900 break-words">
@@ -262,7 +306,7 @@ export function BibtexAuditorTool() {
                         </h3>
                         <p className="mt-1 text-xs text-slate-500 break-all">
                           {item.canonicalVenue ? `${item.canonicalVenue} · ` : ""}
-                          {item.canonicalYear || item.inputYear || "Year n/a"}
+                          {item.canonicalYear || item.inputYear || (zh ? "年份未知" : "Year n/a")}
                           {(() => {
                               const shownDoi =
                                 item.status === "arxiv-upgraded"
@@ -290,7 +334,7 @@ export function BibtexAuditorTool() {
                             }`}
                           >
                             <span className="font-mono font-semibold mr-1.5">[{issue.code}]</span>
-                            {issue.message}
+                            {zh ? zhIssueMessage(issue) : issue.message}
                           </li>
                         ))}
                       </ul>
@@ -306,10 +350,12 @@ export function BibtexAuditorTool() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">
-                  Cleaned &amp; Repaired BibTeX Output
+                  {zh ? "清理并修复后的 BibTeX 输出" : "Cleaned & Repaired BibTeX Output"}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Retracted entries neutralized, acronyms brace-protected, arXiv preprints upgraded.
+                  {zh
+                    ? "已撤稿条目会被注释标记，缩写加上花括号保护，arXiv 预印本升级为正式发表版本。"
+                    : "Retracted entries neutralized, acronyms brace-protected, arXiv preprints upgraded."}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -319,7 +365,7 @@ export function BibtexAuditorTool() {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                 >
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? "Copied" : "Copy Cleaned .bib"}
+                  {copied ? (zh ? "已复制" : "Copied") : zh ? "复制清理后的 .bib" : "Copy Cleaned .bib"}
                 </button>
                 <button
                   type="button"
@@ -327,7 +373,7 @@ export function BibtexAuditorTool() {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Download .bib
+                  {zh ? "下载 .bib" : "Download .bib"}
                 </button>
               </div>
             </div>
@@ -337,6 +383,15 @@ export function BibtexAuditorTool() {
           </div>
 
           {/* Result handoff: summary + VS Code/Cursor batch workflow + bundle / Pro */}
+          {zh ? (
+            <ZhProductCard
+              product="citecheck"
+              summary={`已检查 ${summary.total} 条文献：${summary.retracted} 条已撤稿，${summary.hallucinated} 条 DOI 无法核实或为 404，${summary.verified} 条核实无误${[
+                summary.upgraded ? `${summary.upgraded} 条 arXiv 已升级为正式发表版本` : "",
+                summary.formatting ? `${summary.formatting} 条需要格式修正` : "",
+              ].filter(Boolean).map((part) => `，${part}`).join("")}。`}
+            />
+          ) : (
           <ResultHandoffCard
             accent="cite"
             summary={`Audited ${summary.total} ${summary.total === 1 ? "entry" : "entries"}: ${summary.retracted} retracted, ${summary.hallucinated} unverified/404 ${summary.hallucinated === 1 ? "DOI" : "DOIs"}, ${summary.verified} verified clean${[
@@ -362,6 +417,7 @@ export function BibtexAuditorTool() {
               },
             ]}
           />
+          )}
         </div>
       )}
 
@@ -370,16 +426,25 @@ export function BibtexAuditorTool() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <span className="inline-flex items-center rounded-full bg-cite-700 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
-              CiteGuard Browser Extension
+              {zh ? "CiteGuard 浏览器扩展" : "CiteGuard Browser Extension"}
             </span>
             <h2 className="mt-2.5 text-lg font-bold tracking-tight text-slate-900">
-              Audit citations directly inside Google Scholar, arXiv, IEEE Xplore &amp; Overleaf
+              {zh ? "直接在 Google Scholar、arXiv、IEEE Xplore 和 Overleaf 中检查引用" : "Audit citations directly inside Google Scholar, arXiv, IEEE Xplore & Overleaf"}
             </h2>
             <p className="mt-1.5 text-sm leading-6 text-slate-600">
-              Skip manual copy-pasting. CiteGuard adds 1-click retraction badges, fake DOI alerts,
-              and verified BibTeX export right inside your browser. Free for single papers; Pro is{" "}
-              <strong className="font-semibold text-slate-900">$15 lifetime</strong> (or $29/yr) via
-              Creem License Key.
+              {zh ? (
+                <>
+                  不用手动复制粘贴。CiteGuard 直接在浏览器里显示撤稿标记、虚构 DOI 提醒，并导出核实过的 BibTeX。单篇文献检查免费；Pro 为{" "}
+                  <strong className="font-semibold text-slate-900">$15 买断</strong>（或 $29/年），通过 Creem 许可证密钥激活。
+                </>
+              ) : (
+                <>
+                  Skip manual copy-pasting. CiteGuard adds 1-click retraction badges, fake DOI alerts,
+                  and verified BibTeX export right inside your browser. Free for single papers; Pro is{" "}
+                  <strong className="font-semibold text-slate-900">$15 lifetime</strong> (or $29/yr) via
+                  Creem License Key.
+                </>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -389,12 +454,12 @@ export function BibtexAuditorTool() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl bg-cite-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cite-800"
             >
-              Install CiteGuard Free
+              {zh ? "免费安装 CiteGuard" : "Install CiteGuard Free"}
               <ExternalLink className="h-4 w-4" />
             </a>
             <ProUpgradeButton
               extensionKey="citeguard"
-              label="Get Pro ($15 Lifetime)"
+              label={zh ? "购买 Pro（$15 买断）" : "Get Pro ($15 Lifetime)"}
               className="inline-flex items-center gap-1.5 rounded-xl border border-cite-700/30 bg-white px-4 py-2.5 text-sm font-semibold text-cite-800 hover:bg-cite-100/50"
             />
           </div>

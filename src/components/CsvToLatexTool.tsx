@@ -22,6 +22,7 @@ import {
 } from "@/lib/csv-to-latex";
 import { EXTENSIONS } from "@/config/site";
 import { ResultHandoffCard } from "@/components/ResultHandoffCard";
+import { ZhProductCard } from "@/components/ZhProductCard";
 
 const VENUE_LABELS: Record<VenuePreset, string> = {
   neurips: "NeurIPS",
@@ -35,7 +36,20 @@ const FORMAT_LABELS = {
   markdown: "Markdown Table",
 } as const;
 
-export function CsvToLatexTool() {
+const PRESET_LABEL_ZH: Record<string, string> = {
+  "neurips-benchmark": "NeurIPS 基准对比（↑/↓）",
+  "ieee-ablation": "IEEE 消融实验",
+  "iclr-markdown": "ICLR Markdown 表格",
+};
+
+const FORMAT_LABEL_ZH = {
+  csv: "识别为 CSV",
+  tsv: "识别为 TSV（Excel / Sheets）",
+  markdown: "识别为 Markdown 表格",
+} as const;
+
+export function CsvToLatexTool({ locale = "en" }: { locale?: "en" | "zh" }) {
+  const zh = locale === "zh";
   const initial = SAMPLE_PRESETS[0];
   const [rawInput, setRawInput] = useState(initial.data);
   const [venue, setVenue] = useState<VenuePreset>(initial.venue);
@@ -114,7 +128,7 @@ export function CsvToLatexTool() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Sample Presets:
+              {zh ? "示例数据：" : "Sample Presets:"}
             </span>
             {SAMPLE_PRESETS.map((preset) => (
               <button
@@ -123,14 +137,14 @@ export function CsvToLatexTool() {
                 onClick={() => loadPreset(preset.id)}
                 className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-tex-600/40 hover:bg-tex-50 hover:text-tex-800"
               >
-                {preset.label}
+                {zh ? PRESET_LABEL_ZH[preset.id] ?? preset.label : preset.label}
               </button>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Venue Preset:
+              {zh ? "会议/期刊格式：" : "Venue Preset:"}
             </span>
             {(
               [
@@ -163,12 +177,14 @@ export function CsvToLatexTool() {
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="csv-table-input" className="text-sm font-semibold text-slate-900">
-                Paste CSV, Excel / Sheets TSV, or Markdown Table
+                {zh ? "粘贴 CSV、Excel / Sheets 的 TSV，或 Markdown 表格" : "Paste CSV, Excel / Sheets TSV, or Markdown Table"}
               </label>
               {parsed && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-tex-600/25 bg-tex-50 px-2.5 py-0.5 text-[11px] font-semibold text-tex-800">
                   <Table2 className="h-3 w-3" />
-                  {FORMAT_LABELS[parsed.format]} · {parsed.rows.length} rows × {parsed.headers.length} cols
+                  {zh
+                    ? `${FORMAT_LABEL_ZH[parsed.format]} · ${parsed.rows.length} 行 × ${parsed.headers.length} 列`
+                    : `${FORMAT_LABELS[parsed.format]} · ${parsed.rows.length} rows × ${parsed.headers.length} cols`}
                 </span>
               )}
             </div>
@@ -191,12 +207,22 @@ export function CsvToLatexTool() {
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <SlidersHorizontal className="h-4 w-4 text-tex-700" />
-                Per-Column Auto-Bold Best Value
+                {zh ? "按列自动加粗最优值" : "Per-Column Auto-Bold Best Value"}
               </div>
               <p className="mt-1 text-xs leading-5 text-slate-500">
-                Click any numeric column chip to toggle <span className="font-semibold text-slate-700">Max ↑</span> (bold highest),{" "}
-                <span className="font-semibold text-slate-700">Min ↓</span> (bold lowest), or{" "}
-                <span className="font-semibold text-slate-700">Off</span>.
+                {zh ? (
+                  <>
+                    点击任一数值列标签，可在 <span className="font-semibold text-slate-700">最大 ↑</span>（加粗最大值）、
+                    <span className="font-semibold text-slate-700">最小 ↓</span>（加粗最小值）和
+                    <span className="font-semibold text-slate-700">关闭</span>之间切换。
+                  </>
+                ) : (
+                  <>
+                    Click any numeric column chip to toggle <span className="font-semibold text-slate-700">Max ↑</span> (bold highest),{" "}
+                    <span className="font-semibold text-slate-700">Min ↓</span> (bold lowest), or{" "}
+                    <span className="font-semibold text-slate-700">Off</span>.
+                  </>
+                )}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {parsed.headers.map((header, idx) => {
@@ -208,7 +234,7 @@ export function CsvToLatexTool() {
                         key={`col-${idx}`}
                         className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-400"
                       >
-                        {header} · Text
+                        {header} · {zh ? "文本" : "Text"}
                       </span>
                     );
                   }
@@ -228,17 +254,17 @@ export function CsvToLatexTool() {
                       <span>{header}</span>
                       {mode === "max" && (
                         <span className="inline-flex items-center gap-0.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">
-                          <ArrowUp className="h-2.5 w-2.5" /> Max
+                          <ArrowUp className="h-2.5 w-2.5" /> {zh ? "最大" : "Max"}
                         </span>
                       )}
                       {mode === "min" && (
                         <span className="inline-flex items-center gap-0.5 rounded bg-tex-700 px-1.5 py-0.5 text-[10px] text-white">
-                          <ArrowDown className="h-2.5 w-2.5" /> Min
+                          <ArrowDown className="h-2.5 w-2.5" /> {zh ? "最小" : "Min"}
                         </span>
                       )}
                       {mode === "none" && (
                         <span className="inline-flex items-center gap-0.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-600">
-                          <Minus className="h-2.5 w-2.5" /> Off
+                          <Minus className="h-2.5 w-2.5" /> {zh ? "关闭" : "Off"}
                         </span>
                       )}
                     </button>
@@ -256,7 +282,7 @@ export function CsvToLatexTool() {
                     className="h-4 w-4 rounded border-slate-300 text-tex-700 focus:ring-tex-600"
                   />
                   <span>
-                    Use <code className="font-mono text-[11px]">siunitx</code> S-columns
+                    {zh ? "使用 " : "Use "}<code className="font-mono text-[11px]">siunitx</code>{zh ? " S 列对齐小数点" : " S-columns"}
                   </span>
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
@@ -266,7 +292,7 @@ export function CsvToLatexTool() {
                     onChange={(e) => setUnderlineSecondBest(e.target.checked)}
                     className="h-4 w-4 rounded border-slate-300 text-tex-700 focus:ring-tex-600"
                   />
-                  <span>Underline 2nd-best value</span>
+                  <span>{zh ? "给次优值加下划线" : "Underline 2nd-best value"}</span>
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 sm:col-span-2">
                   <input
@@ -276,7 +302,7 @@ export function CsvToLatexTool() {
                     className="h-4 w-4 rounded border-slate-300 text-tex-700 focus:ring-tex-600"
                   />
                   <span>
-                    Wrap with <code className="font-mono text-[11px]">\resizebox&#123;\linewidth&#125;&#123;!&#125;</code>
+                    {zh ? "用 " : "Wrap with "}<code className="font-mono text-[11px]">\resizebox&#123;\linewidth&#125;&#123;!&#125;</code>{zh ? " 缩放到页宽" : ""}
                   </span>
                 </label>
               </div>
@@ -284,7 +310,7 @@ export function CsvToLatexTool() {
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                   <label htmlFor="table-caption" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    Table Caption
+                    {zh ? "表格标题（Caption）" : "Table Caption"}
                   </label>
                   <input
                     id="table-caption"
@@ -296,7 +322,7 @@ export function CsvToLatexTool() {
                 </div>
                 <div>
                   <label htmlFor="table-label" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    LaTeX Label
+                    {zh ? "LaTeX 标签（Label）" : "LaTeX Label"}
                   </label>
                   <input
                     id="table-label"
@@ -317,11 +343,11 @@ export function CsvToLatexTool() {
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-900">
-                Publication Table Preview (booktabs style)
+                {zh ? "出版级表格预览（booktabs 样式）" : "Publication Table Preview (booktabs style)"}
               </h2>
               <div className="flex items-center gap-3 text-[11px] text-slate-500">
-                <span className="font-bold text-slate-900">Bold = Best</span>
-                {underlineSecondBest && <span className="underline text-slate-700">Underline = 2nd Best</span>}
+                <span className="font-bold text-slate-900">{zh ? "加粗 = 最优" : "Bold = Best"}</span>
+                {underlineSecondBest && <span className="underline text-slate-700">{zh ? "下划线 = 次优" : "Underline = 2nd Best"}</span>}
               </div>
             </div>
 
@@ -369,7 +395,9 @@ export function CsvToLatexTool() {
               </div>
             ) : (
               <div className="mt-4 rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-500">
-                Paste at least a header row and one data row (CSV, TSV, or Markdown table) to render preview.
+                {zh
+                  ? "请至少粘贴一行表头和一行数据（CSV、TSV 或 Markdown 表格）以生成预览。"
+                  : "Paste at least a header row and one data row (CSV, TSV, or Markdown table) to render preview."}
               </div>
             )}
           </div>
@@ -378,7 +406,7 @@ export function CsvToLatexTool() {
           <div className="rounded-2xl border border-slate-200 bg-slate-950 p-4 text-slate-100 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-white">Generated LaTeX Code</span>
+                <span className="text-xs font-semibold text-white">{zh ? "生成的 LaTeX 代码" : "Generated LaTeX Code"}</span>
                 {output && (
                   <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-tex-100">
                     \usepackage&#123;{output.packages.join(", ")}&#125;
@@ -393,7 +421,7 @@ export function CsvToLatexTool() {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-tex-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-tex-700 disabled:opacity-40"
                 >
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? "Copied!" : "Copy LaTeX"}
+                  {copied ? (zh ? "已复制" : "Copied!") : zh ? "复制 LaTeX" : "Copy LaTeX"}
                 </button>
                 <button
                   type="button"
@@ -402,19 +430,30 @@ export function CsvToLatexTool() {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 disabled:opacity-40"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Download .tex
+                  {zh ? "下载 .tex" : "Download .tex"}
                 </button>
               </div>
             </div>
             <pre className="mt-3 max-h-[380px] overflow-auto rounded-xl bg-slate-900/90 p-3.5 font-mono text-xs leading-6 text-slate-200">
-              <code>{output ? output.latex : "% Paste tabular data to generate booktabs LaTeX."}</code>
+              <code>{output ? output.latex : zh ? "% 粘贴表格数据以生成 booktabs LaTeX。" : "% Paste tabular data to generate booktabs LaTeX."}</code>
             </pre>
           </div>
         </div>
       </div>
 
       {/* Result handoff: summary + VS Code/Cursor batch workflow + bundle / Pro */}
-      {parsed && output && (
+      {parsed && output && zh && (
+        <ZhProductCard
+          product="booktabs"
+          summary={`已生成 booktabs LaTeX 表格：${parsed.rows.length} 行数据 × ${parsed.headers.length} 列（${[
+            `${VENUE_LABELS[venue]} 格式`,
+            useSiunitx ? "siunitx 小数点对齐" : "普通数值列",
+            underlineSecondBest ? "次优值加下划线" : "次优值未标记",
+            ...(useResizebox ? ["resizebox 缩放到 \\linewidth"] : []),
+          ].join("，")}）。`}
+        />
+      )}
+      {parsed && output && !zh && (
         <ResultHandoffCard
           accent="tex"
           summary={`Generated booktabs LaTeX table: ${parsed.rows.length} data ${parsed.rows.length === 1 ? "row" : "rows"} × ${parsed.headers.length} ${parsed.headers.length === 1 ? "column" : "columns"} (${[
@@ -450,16 +489,25 @@ export function CsvToLatexTool() {
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-tex-100 px-2.5 py-0.5 text-[11px] font-semibold text-tex-800">
               <Sparkles className="h-3 w-3" />
-              Export AI Research Threads in 1 Click
+              {zh ? "一键导出 AI 科研对话" : "Export AI Research Threads in 1 Click"}
             </div>
             <h3 className="mt-2 text-lg font-bold tracking-tight text-slate-900">
-              Need full ChatGPT, Claude &amp; Perplexity conversations in Word (.docx) or LaTeX?
+              {zh ? "需要把完整的 ChatGPT、Claude、Perplexity 对话导出为 Word（.docx）或 LaTeX？" : "Need full ChatGPT, Claude & Perplexity conversations in Word (.docx) or LaTeX?"}
             </h3>
             <p className="mt-1 text-sm leading-6 text-slate-600">
-              <strong>TeXClip Pro ($15 Lifetime)</strong> runs 100% locally in Chrome, Firefox, and
-              Edge—turning multi-turn AI derivations, native editable Word equations, and Markdown
-              tables into clean Overleaf <span className="font-mono">.tex</span> and{" "}
-              <span className="font-mono">.docx</span> with one click.
+              {zh ? (
+                <>
+                  <strong>TeXClip Pro（$15 买断）</strong>完全在 Chrome、Firefox 和 Edge 本地运行，一键把多轮 AI 推导、可编辑的 Word 公式和 Markdown 表格转换为干净的 Overleaf{" "}
+                  <span className="font-mono">.tex</span> 和 <span className="font-mono">.docx</span>。
+                </>
+              ) : (
+                <>
+                  <strong>TeXClip Pro ($15 Lifetime)</strong> runs 100% locally in Chrome, Firefox, and
+                  Edge—turning multi-turn AI derivations, native editable Word equations, and Markdown
+                  tables into clean Overleaf <span className="font-mono">.tex</span> and{" "}
+                  <span className="font-mono">.docx</span> with one click.
+                </>
+              )}
             </p>
           </div>
           <div className="flex flex-col gap-2.5 sm:flex-row lg:shrink-0">
@@ -469,7 +517,7 @@ export function CsvToLatexTool() {
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-tex-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-tex-800"
             >
-              Get TeXClip Pro — $15 Lifetime
+              {zh ? "购买 TeXClip Pro — $15 买断" : "Get TeXClip Pro — $15 Lifetime"}
               <ExternalLink className="h-4 w-4" />
             </a>
             <a
@@ -478,7 +526,7 @@ export function CsvToLatexTool() {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
             >
-              Draft &amp; Ledger LaTeX Preflight
+              {zh ? "Draft & Ledger LaTeX 投稿前检查" : "Draft & Ledger LaTeX Preflight"}
               <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
             </a>
           </div>

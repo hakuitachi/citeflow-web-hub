@@ -6,6 +6,7 @@ import { BibtexAuditorTool } from "@/components/BibtexAuditorTool";
 import { BIBTEX_GUIDES } from "@/data/guides-bibtex";
 import { EXTENSIONS, SITE } from "@/config/site";
 import { breadcrumbSchema, extensionSoftwareSchema, organizationSchema } from "@/lib/schema";
+import { LanguageOffer } from "@/components/LanguageOffer";
 
 export const metadata: Metadata = {
   title: "Free BibTeX & DOI Retraction Auditor (Crossref + OpenAlex) | CiteFlow Tools",
@@ -88,6 +89,7 @@ export default function BibtexAuditorPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+      <LanguageOffer zhHref="/zh/tools/bibtex-retraction-auditor" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
