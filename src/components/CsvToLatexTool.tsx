@@ -423,10 +423,13 @@ export function CsvToLatexTool() {
             underlineSecondBest ? "2nd best underlined" : "2nd best not marked",
             ...(useResizebox ? ["resizebox to \\linewidth"] : []),
           ].join(", ")}).`}
-          editorHref="https://open-vsx.org/extension/draftledger/booktabs-studio?utm_source=citeflow&utm_medium=tool_result"
-          editorName="Booktabs Studio"
-          editorDescription="Apply the same booktabs rules, siunitx alignment, and best-value highlighting to every table in a .tex project, without leaving your editor."
-          paidDescription="Booktabs Studio Pro formats tables across a whole manuscript. The $59 bundle contains eight downloadable academic templates and workbooks. It does not include Pro extension licenses."
+          workflowLabel="Browser extension"
+          workflowTitle="Export AI chat tables to booktabs LaTeX and Word with TeXClip"
+          workflowLinkLabel="Get TeXClip from GitHub Releases"
+          editorHref="https://github.com/hakuitachi/texclip/releases/latest?utm_source=citeflow&utm_medium=tool_result"
+          editorName="TeXClip"
+          editorDescription="TeXClip is a browser extension for Chrome, Firefox, and Edge, installed from its GitHub releases. It exports ChatGPT, Claude, DeepSeek, and Perplexity answers, including Markdown tables, to publication-ready LaTeX with booktabs tables and to editable Word documents, locally in your browser."
+          paidDescription="TeXClip Pro exports full AI conversations, including tables, to Word and LaTeX. The $59 bundle contains eight downloadable academic templates and workbooks. It does not include Pro extension licenses."
           paidLinks={[
             {
               href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",
@@ -434,8 +437,8 @@ export function CsvToLatexTool() {
               primary: true,
             },
             {
-              href: "https://draftledger.store/products/booktabs-studio?utm_source=citeflow&utm_medium=tool_result",
-              label: "Booktabs Studio — $19",
+              href: "https://www.creem.io/payment/prod_2qJAYnWdqCOfSoBs7Z5G8l?utm_source=citeflow&utm_medium=tool_result",
+              label: "TeXClip Pro — $15 Lifetime",
             },
           ]}
         />

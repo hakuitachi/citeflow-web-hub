@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SITE } from "@/config/site";
 import { Analytics } from "@vercel/analytics/next";
+import { FirstPartyAnalytics } from "@/components/FirstPartyAnalytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -69,6 +70,7 @@ export default function RootLayout({
         <main>{children}</main>
         <Footer />
         <Analytics />
+        <FirstPartyAnalytics />
       </body>
     </html>
   );

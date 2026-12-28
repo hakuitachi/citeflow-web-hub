@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^3.0.1",
     "jszip": "^3.10.1",
     "katex": "^0.16.21",
     "lucide-react": "^0.475.0",

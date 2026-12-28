@@ -16,7 +16,12 @@ export function Footer() {
             </div>
             <p className="mt-3 text-sm leading-6 text-slate-600">
               100% browser-local citation auditing and AI LaTeX/Word typesetting micro-tools. Zero
-              backend servers. Zero manuscript uploads.
+              backend servers. Zero manuscript uploads.{" "}Anonymous visit counts record only the visit
+              source, page path, and copy, download, or purchase-button clicks. No IP addresses,
+              cookies, or tool input are stored.{" "}
+              <Link href="/privacy" className="underline hover:text-slate-900">
+                Privacy
+              </Link>
             </p>
           </div>
 
