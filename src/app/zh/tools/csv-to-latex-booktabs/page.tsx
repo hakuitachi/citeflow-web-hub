@@ -87,7 +87,7 @@ export default function ZhCsvToLatexBooktabsPage() {
           表格做好后，如果还要检查参考文献里有没有撤稿论文或虚构 DOI，可以使用{" "}
           <Link
             href="/zh/tools/bibtex-retraction-auditor"
-            className="font-semibold text-tex-700 underline decoration-tex-700/30 underline-offset-2 hover:decoration-tex-700"
+            className="whitespace-nowrap font-semibold text-tex-700 underline decoration-tex-700/30 underline-offset-2 hover:decoration-tex-700"
           >
             BibTeX 撤稿与 DOI 检查工具
           </Link>

@@ -17,6 +17,10 @@ export const metadata: Metadata = {
     "Convert CSV, Excel/Sheets TSV, or Markdown tables into publication-grade NeurIPS, IEEE, and ICML LaTeX booktabs + siunitx code with per-column auto-bold best values—100% locally in your browser.",
   alternates: {
     canonical: PAGE_URL,
+    languages: {
+      en: `${SITE.url}/tools/csv-to-latex-booktabs`,
+      "zh-CN": `${SITE.url}/zh/tools/csv-to-latex-booktabs`,
+    },
   },
   openGraph: {
     title: "CSV / Excel / Markdown to LaTeX Booktabs + siunitx Generator",

@@ -34,7 +34,7 @@ const PRODUCTS: Record<ProductKey, ProductInfo> = {
     pro: [
       "在线 DOI 核对不限条数，并用 Crossref + OpenAlex 交叉验证",
       "扫描工作区中的全部 .bib 文件",
-      "撤稿与撤回提醒",
+      "撤稿或撤回提醒",
       "识别已有正式发表版本的 arXiv 预印本",
       "先备份再修复，并导出 Markdown / JSON 核查报告",
       "最多可在 3 台设备上激活",
@@ -128,6 +128,9 @@ export function ZhProductCard({ product, summary }: { product: ProductKey; summa
             </a>
             <p className="mt-1.5 text-center text-[11px] text-slate-500 sm:text-right">
               免费安装 · Pro {p.price}
+            </p>
+            <p className="mt-1 text-center text-[11px] leading-4 text-slate-500 sm:text-right" data-testid="zh-product-language-note">
+              插件目前为英文界面，商品页以英文为主
             </p>
           </div>
         </div>

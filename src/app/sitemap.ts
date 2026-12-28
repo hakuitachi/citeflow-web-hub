@@ -11,6 +11,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.95,
+      alternates: {
+        languages: {
+          en: `${SITE.url}/tools/bibtex-retraction-auditor`,
+          "zh-CN": `${SITE.url}/zh/tools/bibtex-retraction-auditor`,
+        },
+      },
+    },
+    {
+      url: `${SITE.url}/zh/tools/bibtex-retraction-auditor`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${SITE.url}/tools/bibtex-retraction-auditor`,
+          "zh-CN": `${SITE.url}/zh/tools/bibtex-retraction-auditor`,
+        },
+      },
     },
     {
       url: `${SITE.url}/tools/ai-latex-word-cleaner`,
@@ -23,6 +41,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.95,
+      alternates: {
+        languages: {
+          en: `${SITE.url}/tools/csv-to-latex-booktabs`,
+          "zh-CN": `${SITE.url}/zh/tools/csv-to-latex-booktabs`,
+        },
+      },
+    },
+    {
+      url: `${SITE.url}/zh/tools/csv-to-latex-booktabs`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${SITE.url}/tools/csv-to-latex-booktabs`,
+          "zh-CN": `${SITE.url}/zh/tools/csv-to-latex-booktabs`,
+        },
+      },
     },
     {
       url: `${SITE.url}/tools/arxiv-bibtex-upgrader`,

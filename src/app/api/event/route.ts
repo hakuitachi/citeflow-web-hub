@@ -54,7 +54,8 @@ export async function POST(req: Request) {
   const isProdHost = ALLOWED_HOSTS.has(url.host);
   const internal = body?.internal === true || vercelEnv !== "production" || !isProdHost;
   const now = new Date();
-  const toolMatch = path.match(/^\/tools\/([a-z0-9-]+)/);
+  // Matches English /tools/<slug> and Chinese /zh/tools/<slug>; path keeps the /zh prefix so languages stay distinguishable.
+  const toolMatch = path.match(/^\/(?:zh\/)?tools\/([a-z0-9-]+)/);
   const rec: EventRecord = {
     ts: now.toISOString(),
     day: shanghaiDay(now),

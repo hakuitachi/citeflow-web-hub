@@ -14,6 +14,10 @@ export const metadata: Metadata = {
     "Audit BibTeX references, detect retracted papers and AI-hallucinated DOIs, upgrade arXiv preprints to published journal BibTeX, and fix title capitalization 100% locally in your browser.",
   alternates: {
     canonical: `${SITE.url}/tools/bibtex-retraction-auditor`,
+    languages: {
+      en: `${SITE.url}/tools/bibtex-retraction-auditor`,
+      "zh-CN": `${SITE.url}/zh/tools/bibtex-retraction-auditor`,
+    },
   },
   openGraph: {
     title: "Free BibTeX & DOI Retraction Auditor (Crossref + OpenAlex)",
