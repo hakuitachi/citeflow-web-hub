@@ -35,10 +35,10 @@ const CHOICES: Record<ToolKey, Choice> = {
       title: "Check citations while you browse",
       description:
         "For Chrome, Firefox, and Edge, installed from GitHub Releases. Works inside Google Scholar, arXiv, IEEE Xplore, and Overleaf: it extracts and cleans BibTeX, flags retractions and unverified DOIs, and upgrades arXiv preprints to the published version.",
-      free: "Single-paper audits.",
+      free: "Single-paper BibTeX extraction and copy; live DOI and retraction checks up to 10/day.",
       pro: "$15 lifetime or $29/year.",
       href: "https://github.com/hakuitachi/citeguard/releases/latest?utm_source=citeflow&utm_medium=tool_result",
-      label: "Get CiteGuard from GitHub Releases",
+      label: "Get CiteGuard",
     },
     editor: {
       name: "CiteCheck for BibTeX",
@@ -58,10 +58,10 @@ const CHOICES: Record<ToolKey, Choice> = {
       title: "Export tables straight from AI chats",
       description:
         "For Chrome, Firefox, and Edge, installed from GitHub Releases. Exports ChatGPT, Claude, DeepSeek, and Perplexity answers, including Markdown tables, to LaTeX with booktabs tables and to editable Word documents, locally in your browser.",
-      free: "Single-message copy.",
+      free: "Unlimited single-message Markdown and LaTeX copy; up to 3 single-message .docx/.tex file exports per day.",
       pro: "$15 lifetime, exports full conversations.",
       href: "https://github.com/hakuitachi/texclip/releases/latest?utm_source=citeflow&utm_medium=tool_result",
-      label: "Get TeXClip from GitHub Releases",
+      label: "Get TeXClip",
     },
     editor: {
       name: "Booktabs Studio",

@@ -416,13 +416,13 @@ export function BibtexAuditorTool({ locale = "en" }: { locale?: "en" | "zh" }) {
             <p className="mt-1.5 text-sm leading-6 text-slate-600">
               {zh ? (
                 <>
-                  不用手动复制粘贴。CiteGuard 直接在浏览器里显示撤稿标记、虚构 DOI 提醒，并导出核实过的 BibTeX。单篇文献检查免费；Pro 为{" "}
+                  不用手动复制粘贴。CiteGuard 直接在浏览器里显示撤稿标记、虚构 DOI 提醒，并导出核实过的 BibTeX。单篇 BibTeX 提取和复制免费，在线 DOI 与撤稿检查每天最多 10 次；Pro 为{" "}
                   <strong className="font-semibold text-slate-900">$15 买断</strong>（或 $29/年），通过 Creem 许可证密钥激活。
                 </>
               ) : (
                 <>
                   Skip manual copy-pasting. CiteGuard adds 1-click retraction badges, fake DOI alerts,
-                  and verified BibTeX export right inside your browser. Free for single papers; Pro is{" "}
+                  and verified BibTeX export right inside your browser. Free single-paper BibTeX extraction and copy, with up to 10 live DOI and retraction checks per day; Pro is{" "}
                   <strong className="font-semibold text-slate-900">$15 lifetime</strong> (or $29/yr) via
                   Creem License Key.
                 </>
