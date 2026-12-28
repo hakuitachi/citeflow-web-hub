@@ -23,7 +23,7 @@ import {
 } from "@/lib/bibtex-auditor";
 import { EXTENSIONS } from "@/config/site";
 import { ProUpgradeButton } from "@/components/ProUpgradeModal";
-import { ResultHandoffCard } from "@/components/ResultHandoffCard";
+import { EnResultChoices } from "@/components/EnResultChoices";
 import { ZhProductCard } from "@/components/ZhProductCard";
 import type { AuditIssue } from "@/lib/bibtex-auditor";
 
@@ -392,30 +392,12 @@ export function BibtexAuditorTool({ locale = "en" }: { locale?: "en" | "zh" }) {
               ].filter(Boolean).map((part) => `，${part}`).join("")}。`}
             />
           ) : (
-          <ResultHandoffCard
-            accent="cite"
+          <EnResultChoices
+            tool="bibtex"
             summary={`Audited ${summary.total} ${summary.total === 1 ? "entry" : "entries"}: ${summary.retracted} retracted, ${summary.hallucinated} unverified/404 ${summary.hallucinated === 1 ? "DOI" : "DOIs"}, ${summary.verified} verified clean${[
               summary.upgraded ? `${summary.upgraded} arXiv → published` : "",
               summary.formatting ? `${summary.formatting} formatting ${summary.formatting === 1 ? "fix" : "fixes"}` : "",
             ].filter(Boolean).map((part) => `, ${part}`).join("")}.`}
-            workflowLabel="Browser extension"
-            workflowTitle="Audit citations inside Google Scholar, arXiv, IEEE Xplore & Overleaf"
-            workflowLinkLabel="Get CiteGuard from GitHub Releases"
-            editorHref="https://github.com/hakuitachi/citeguard/releases/latest?utm_source=citeflow&utm_medium=tool_result"
-            editorName="CiteGuard"
-            editorDescription="CiteGuard is a browser extension for Chrome, Firefox, and Edge, installed from its GitHub releases. It extracts and cleans BibTeX on those sites, flags retractions and unverified DOIs, and upgrades arXiv preprints to the published version, locally in your browser."
-            paidDescription="CiteGuard Pro adds one-click citation audits inside Google Scholar, arXiv, IEEE Xplore, and Overleaf. The $59 bundle contains eight downloadable academic templates and workbooks. It does not include Pro extension licenses."
-            paidLinks={[
-              {
-                href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",
-                label: "Complete Bundle — $59",
-                primary: true,
-              },
-              {
-                href: "https://www.creem.io/payment/prod_iJaDsaIoPeL5HyQDk4lAn?utm_source=citeflow&utm_medium=tool_result",
-                label: "CiteGuard Pro — $15 Lifetime",
-              },
-            ]}
           />
           )}
         </div>

@@ -21,7 +21,7 @@ import {
   type VenuePreset,
 } from "@/lib/csv-to-latex";
 import { EXTENSIONS } from "@/config/site";
-import { ResultHandoffCard } from "@/components/ResultHandoffCard";
+import { EnResultChoices } from "@/components/EnResultChoices";
 import { ZhProductCard } from "@/components/ZhProductCard";
 
 const VENUE_LABELS: Record<VenuePreset, string> = {
@@ -454,32 +454,14 @@ export function CsvToLatexTool({ locale = "en" }: { locale?: "en" | "zh" }) {
         />
       )}
       {parsed && output && !zh && (
-        <ResultHandoffCard
-          accent="tex"
+        <EnResultChoices
+          tool="csv"
           summary={`Generated booktabs LaTeX table: ${parsed.rows.length} data ${parsed.rows.length === 1 ? "row" : "rows"} × ${parsed.headers.length} ${parsed.headers.length === 1 ? "column" : "columns"} (${[
             `${VENUE_LABELS[venue]} preset`,
             useSiunitx ? "siunitx alignment" : "standard numeric columns",
             underlineSecondBest ? "2nd best underlined" : "2nd best not marked",
             ...(useResizebox ? ["resizebox to \\linewidth"] : []),
           ].join(", ")}).`}
-          workflowLabel="Browser extension"
-          workflowTitle="Export AI chat tables to booktabs LaTeX and Word with TeXClip"
-          workflowLinkLabel="Get TeXClip from GitHub Releases"
-          editorHref="https://github.com/hakuitachi/texclip/releases/latest?utm_source=citeflow&utm_medium=tool_result"
-          editorName="TeXClip"
-          editorDescription="TeXClip is a browser extension for Chrome, Firefox, and Edge, installed from its GitHub releases. It exports ChatGPT, Claude, DeepSeek, and Perplexity answers, including Markdown tables, to publication-ready LaTeX with booktabs tables and to editable Word documents, locally in your browser."
-          paidDescription="TeXClip Pro exports full AI conversations, including tables, to Word and LaTeX. The $59 bundle contains eight downloadable academic templates and workbooks. It does not include Pro extension licenses."
-          paidLinks={[
-            {
-              href: "https://draftledger.store/products/complete-academic-publishing-bundle?utm_source=citeflow&utm_medium=tool_result",
-              label: "Complete Bundle — $59",
-              primary: true,
-            },
-            {
-              href: "https://www.creem.io/payment/prod_2qJAYnWdqCOfSoBs7Z5G8l?utm_source=citeflow&utm_medium=tool_result",
-              label: "TeXClip Pro — $15 Lifetime",
-            },
-          ]}
         />
       )}
 
