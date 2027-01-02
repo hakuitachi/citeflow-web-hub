@@ -9,9 +9,9 @@ import { breadcrumbSchema, extensionSoftwareSchema, organizationSchema } from "@
 import { LanguageOffer } from "@/components/LanguageOffer";
 
 export const metadata: Metadata = {
-  title: "Free BibTeX & DOI Retraction Auditor (Crossref + OpenAlex) | CiteFlow Tools",
+  title: "BibTeX Retraction Checker: Find Retracted Papers & Fake DOIs | CiteFlow",
   description:
-    "Audit BibTeX references, detect retracted papers and AI-hallucinated DOIs, upgrade arXiv preprints to published journal BibTeX, and fix title capitalization 100% locally in your browser.",
+    "Free BibTeX retraction checker. Paste a references.bib file to find retracted papers, AI-hallucinated or dead DOIs, and arXiv preprints with a published version. Runs in your browser with Crossref and OpenAlex.",
   alternates: {
     canonical: `${SITE.url}/tools/bibtex-retraction-auditor`,
     languages: {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Free BibTeX & DOI Retraction Auditor (Crossref + OpenAlex)",
+    title: "BibTeX Retraction Checker: Find Retracted Papers & Fake DOIs",
     url: `${SITE.url}/tools/bibtex-retraction-auditor`,
     type: "website",
     images: [
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free BibTeX & DOI Retraction Auditor (Crossref + OpenAlex)",
+    title: "BibTeX Retraction Checker: Find Retracted Papers & Fake DOIs",
     images: ["/og/bibtex-retraction-auditor.png"],
   },
 };
@@ -105,12 +105,42 @@ export default function BibtexAuditorPage() {
           100% Browser-Local · Crossref + OpenAlex Live API
         </div>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          BibTeX &amp; DOI Retraction Auditor
+          BibTeX Retraction Checker for Retracted Papers and Fake DOIs
         </h1>
         <p className="mt-3 text-base leading-7 text-slate-600">
-          Catch retracted citations, AI-hallucinated 404 DOIs, outdated arXiv preprints, and
-          unbraced title acronyms before submitting to IEEE, ACM, NeurIPS, or Springer.
+          Paste a references.bib file and check every citation for retracted papers,
+          AI-hallucinated DOIs, and arXiv preprints that now have a published version.
+          Free, no sign-up, and the file stays in your browser.
         </p>
+      </div>
+
+      <div className="mt-8">
+        <BibtexAuditorTool />
+      </div>
+
+      <figure className="mt-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <picture>
+          <source
+            media="(max-width: 639px)"
+            srcSet="/demo/bibtex-retraction-checker-results-mobile.png"
+            width={780}
+            height={1188}
+          />
+        <img
+          src="/demo/bibtex-retraction-checker-results.png"
+          width={1140}
+          height={500}
+          loading="lazy"
+          alt="BibTeX retraction checker results for the 5-case demo: one retracted paper, one arXiv preprint upgraded to its NeurIPS version, one DOI that resolves to a different title, and one DOI that does not resolve"
+          className="h-auto w-full"
+        />
+        </picture>
+        <figcaption className="border-t border-slate-200 px-4 py-3 text-xs leading-5 text-slate-600 sm:px-5">
+          Real results from the built-in 5-case demo: a retracted paper, an arXiv preprint matched to its published NeurIPS version, a DOI that resolves to a different paper, and a DOI that does not resolve in Crossref or OpenAlex.
+        </figcaption>
+      </figure>
+
+      <div className="mt-8 max-w-3xl">
         <p className="mt-3 text-base leading-7 text-slate-600">
           If the .bib file was exported from an ORCID works list, also{" "}
           <Link
@@ -131,10 +161,6 @@ export default function BibtexAuditorPage() {
           </Link>{" "}
           before you compile.
         </p>
-      </div>
-
-      <div className="mt-8">
-        <BibtexAuditorTool />
       </div>
 
       {/* FAQ Section */}

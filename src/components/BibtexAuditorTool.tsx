@@ -164,7 +164,7 @@ export function BibtexAuditorTool({ locale = "en" }: { locale?: "en" | "zh" }) {
   return (
     <div className="space-y-8">
       {/* Input Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <label
@@ -214,16 +214,16 @@ export function BibtexAuditorTool({ locale = "en" }: { locale?: "en" | "zh" }) {
           rows={11}
           spellCheck={false}
           placeholder={zh ? "@article{key, title={...}, doi={10.1038/...}}，或每行一个 DOI" : "@article{key, title={...}, doi={10.1038/...}} or one DOI per line"}
-          className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50/70 p-4 font-mono text-xs leading-6 text-slate-800 outline-none transition focus:border-cite-600 focus:bg-white focus:ring-2 focus:ring-cite-600/15"
+          className="order-2 mt-3 w-full rounded-xl border border-slate-200 bg-slate-50/70 p-4 font-mono text-xs leading-6 text-slate-800 outline-none transition focus:border-cite-600 focus:bg-white focus:ring-2 focus:ring-cite-600/15"
         />
 
         {error && (
-          <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+          <p className="order-3 mt-3 rounded-lg border border-red-200 sm:order-2 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
             {error}
           </p>
         )}
 
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="order-1 mt-3 flex flex-col gap-3 sm:order-3 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={handleRunAudit}
